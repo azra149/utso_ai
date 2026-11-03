@@ -1,0 +1,141 @@
+@extends('layouts.admin')
+
+@section('title', 'Çağrı Radarı - UTSO')
+@section('header', 'Çağrı Radarı: KOSGEB & TÜBİTAK')
+
+@section('content')
+
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if($errors->any())
+    <div class="alert alert-danger">{{ $errors->first() }}</div>
+@endif
+
+<!-- Arama -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ route('admin.radar.index') }}" class="row g-2 align-items-center">
+            <div class="col-lg-6">
+                <input type="text" name="q" value="{{ $q }}" class="form-control form-control-lg"
+                       placeholder="Anahtar kelime ile çağrılarda ara (örn: Ar-Ge, KOBİ, hibe, dijital)...">
+            </div>
+            <div class="col-lg-2">
+                <select name="source" class="form-select form-select-lg">
+                    <option value="">Tüm kurumlar</option>
+                    @foreach(['KOSGEB', 'TÜBİTAK'] as $kurum)
+                        <option value="{{ $kurum }}" {{ $source == $kurum ? 'selected' : '' }}>{{ $kurum }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-lg-4 d-flex gap-3 align-items-center">
+                <label class="form-check mb-0">
+                    <input type="checkbox" class="form-check-input" name="closed" value="1" {{ $showClosed ? 'checked' : '' }}>
+                    <span class="form-check-label">Kapananlar da</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Ara</button>
+                <a href="{{ route('admin.radar.index') }}" class="btn btn-link">Temizle</a>
+            </div>
+        </form>
+        <div class="text-muted small mt-3">
+            {{ $calls->count() }} çağrı listeleniyor · Toplam kayıt: {{ $total }}
+            @if($lastFetched)
+                · Son güncelleme: {{ \Carbon\Carbon::parse($lastFetched)->format('d.m.Y H:i') }}
+            @endif
+        </div>
+    </div>
+</div>
+
+@if($total == 0)
+    <div class="alert alert-warning">
+        Henüz çağrı verisi yok. Proje klasöründe terminalde sırayla şunları çalıştırın:
+        <code>python collector/collect_calls.py</code> ve ardından <code>php artisan calls:import</code>
+    </div>
+@endif
+
+<!-- Çağrı kartları -->
+<div class="row row-cards">
+    @forelse($calls as $call)
+        @php
+            $kalan = $call->deadline
+                ? (int) now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($call->deadline)->startOfDay(), false)
+                : null;
+            $anahtarlar = array_filter(array_map('trim', explode(',', (string) $call->ai_keywords)));
+        @endphp
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2">
+                        <span class="badge {{ $call->source == 'KOSGEB' ? 'bg-blue text-blue-fg' : 'bg-green text-green-fg' }}">{{ $call->source }}</span>
+                        @if($call->call_code)
+                            <span class="badge bg-secondary-lt">#{{ $call->call_code }}</span>
+                        @endif
+                    </div>
+
+                    <h3 class="card-title mb-2">{{ $call->title }}</h3>
+
+                    <div class="small mb-3">
+                        @if($call->deadline)
+                            <strong>Son başvuru:</strong> {{ \Carbon\Carbon::parse($call->deadline)->format('d.m.Y') }}
+                            @if($kalan < 0)
+                                <span class="text-danger">(süresi geçti)</span>
+                            @elseif($kalan <= 7)
+                                <span class="text-danger fw-bold">({{ $kalan }} gün kaldı)</span>
+                            @else
+                                <span class="text-muted">({{ $kalan }} gün kaldı)</span>
+                            @endif
+                        @else
+                            <span class="text-muted">Sürekli açık veya dönemsel (tarih belirtilmemiş)</span>
+                        @endif
+                    </div>
+
+                    <div class="p-3 mb-3 rounded border" style="background: rgba(127,127,127,.08);">
+                        <div class="small fw-bold text-primary mb-1">
+                            {{ $call->ai_summary ? '🤖 Yapay zekâ özeti' : 'Sayfadan alınan metin (yapay zekâ özeti yok)' }}
+                        </div>
+                        <div class="small">{{ $call->ai_summary ?: \Illuminate\Support\Str::limit($call->raw_content, 320) }}</div>
+                    </div>
+
+                    @if($call->support_amount)
+                        <div class="small mb-1"><strong>Destek:</strong> {{ $call->support_amount }}</div>
+                    @endif
+                    @if($call->eligible)
+                        <div class="small mb-2"><strong>Kimler başvurabilir:</strong> {{ $call->eligible }}</div>
+                    @endif
+
+                    @if(count($anahtarlar))
+                        <div class="mb-3">
+                            @foreach($anahtarlar as $kelime)
+                                <span class="badge bg-azure-lt me-1 mb-1">{{ $kelime }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                        <a href="{{ $call->url }}" target="_blank" rel="noopener" class="small fw-bold">Resmi kaynağa git →</a>
+
+                        @hasanyrole('super-admin|yonetici|uzman')
+                            @if($call->funding_call_id)
+                                <span class="badge bg-green-lt">Fon havuzunda ✓</span>
+                            @elseif($call->deadline)
+                                <form action="{{ route('admin.radar.transfer', $call->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Fon havuzuna ekle</button>
+                                </form>
+                            @endif
+                        @endhasanyrole
+                    </div>
+                </div>
+            </div>
+        </div>
+    @empty
+        @if($total > 0)
+            <div class="col-12">
+                <div class="card"><div class="card-body text-center text-muted py-5">
+                    Aradığınız kriterlere uygun çağrı bulunamadı.
+                </div></div>
+            </div>
+        @endif
+    @endforelse
+</div>
+@endsection

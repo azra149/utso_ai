@@ -1,0 +1,92 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DemandController;
+use App\Http\Controllers\Admin\FundingCallController;
+use App\Http\Controllers\Admin\EvaluationController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\TaskController;
+use App\Http\Controllers\Admin\KnowledgeBaseController;
+use App\Http\Controllers\Admin\RiskController;
+use App\Http\Controllers\Admin\RadarController;
+use App\Http\Controllers\Admin\MatcherController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PartnerController;
+use App\Http\Controllers\Admin\ProjectPartnerController;
+
+Route::get('/', fn () => redirect()->route('login'));
+
+// Giriş yapmamış kullanıcılar
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
+
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.post');
+});
+
+// Giriş yapmış kullanıcılar
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))->name('dashboard');
+
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
+    // Rolü olmayan kimse admin alanına giremez
+    $tumRoller = 'super-admin|yonetici|uzman|mali-idari|birim';
+
+    Route::prefix('admin')->middleware("role:$tumRoller")->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+        Route::get('radar', [RadarController::class, 'index'])->name('admin.radar.index');
+        Route::post('radar/{externalCall}/transfer', [RadarController::class, 'transfer'])
+            ->middleware('role:super-admin|yonetici|uzman')
+            ->name('admin.radar.transfer');
+                    Route::get('matcher', [MatcherController::class, 'index'])->name('admin.matcher.index');
+        Route::post('matcher', [MatcherController::class, 'match'])->middleware('throttle:10,1')->name('admin.matcher.match');
+
+        // adres => [controller, rota adı, DEĞİŞTİREBİLEN roller]
+        $moduller = [
+            'demands'       => [DemandController::class,        'admin.demands',        'super-admin|yonetici|uzman|birim'],
+            'funding-calls' => [FundingCallController::class,   'admin.funding_calls',  'super-admin|yonetici|uzman'],
+            'evaluations'   => [EvaluationController::class,    'admin.evaluations',    'super-admin|yonetici|uzman'],
+            'projects'      => [ProjectController::class,       'admin.projects',       'super-admin|yonetici|uzman|mali-idari'],
+            'tasks'         => [TaskController::class,          'admin.tasks',          'super-admin|yonetici|uzman|mali-idari'],
+            'knowledge'     => [KnowledgeBaseController::class, 'admin.knowledge',      'super-admin|yonetici|uzman|mali-idari'],
+            'risks'         => [RiskController::class,          'admin.risks',          'super-admin|yonetici|uzman|mali-idari'],
+                        'partners'      => [PartnerController::class,       'admin.partners',       'super-admin|yonetici|uzman'],
+        ];
+
+        foreach ($moduller as $adres => [$controller, $isim, $yazanlar]) {
+            // Görmek: tüm roller
+            Route::resource($adres, $controller)->only(['index'])->names($isim);
+
+            // Eklemek, düzenlemek, silmek: sadece yetkili roller
+            Route::middleware("role:$yazanlar")->group(function () use ($adres, $controller, $isim) {
+                Route::resource($adres, $controller)
+                    ->except(['index', 'create', 'show'])->names($isim);
+            });
+        }
+        Route::middleware('role:super-admin|yonetici|uzman')->group(function () {
+            Route::resource('project-partners', ProjectPartnerController::class)
+                ->only(['store', 'edit', 'update', 'destroy'])
+                ->names('admin.project_partners');
+        });
+        Route::get('projects/export/csv', [ProjectController::class, 'exportCsv'])
+            ->name('admin.projects.export.csv');
+    });
+
+    // Kullanıcı yönetimi: sadece yönetici ve süper yönetici
+    Route::prefix('admin/users')->middleware('role:super-admin|yonetici')->name('admin.users.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::put('{user}', [UserController::class, 'update'])->name('update');
+        Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
+    });
+});
+
+require __DIR__.'/auth.php';

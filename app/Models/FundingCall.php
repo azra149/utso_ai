@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class FundingCall extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'title', 'institution', 'program', 'deadline', 'status',
+        'budget', 'support_per_project', 'support_rate', 'cofinancing_rate', 'duration',
+        'eligible_applicants', 'partnership_requirements', 'priorities',
+        'eligible_activities', 'eligible_costs',
+        'suitability_score', 'member_benefit', 'description',
+    ];
+}
