@@ -46,12 +46,7 @@ class MatcherController extends Controller
                 $ai = $this->yedekSirala($problem, $adaylar);
             }
 
-            if ($ai === null) {
-                $uyari = 'Yapay zeka şu an yanıt vermedi (günlük limit dolmuş veya servis yoğun olabilir). Sadece kelime eşleşmesine dayalı sıralama gösteriliyor.';
-                foreach ($adaylar->where('kural_puani', '>', 0)->take(5) as $c) {
-                    $sonuclar[] = ['call' => $c, 'puan' => null, 'gerekce' => 'Kelime eşleşmesi (kural puanı: ' . $c->kural_puani . ')'];
-                }
-            } else {
+            if ($ai !== null) {
                 Log::info('Eşleştirici: yapay zeka ' . count($ai) . ' sonuç döndürdü.');
                 $byId = $adaylar->keyBy('id');
                 foreach ($ai as $e) {
@@ -72,6 +67,25 @@ class MatcherController extends Controller
                 usort($sonuclar, fn ($a, $b) => $b['puan'] <=> $a['puan']);
                 $sonuclar = array_slice($sonuclar, 0, 5);
             }
+
+            // 3) Yapay zeka cevap vermediyse veya hiçbirini uygun bulmadıysa:
+            //    kelime eşleşmesine göre en yakın çağrıları göster (yüzde puan uydurmadan)
+            if (empty($sonuclar)) {
+                $kokler = $this->kokler($problem);
+                foreach ($adaylar->where('kural_puani', '>', 0)->take(5) as $c) {
+                    $sonuclar[] = [
+                        'call'    => $c,
+                        'puan'    => null,
+                        'gerekce' => $this->kuralGerekcesi($kokler, $c),
+                    ];
+                }
+
+                if (! empty($sonuclar)) {
+                    $uyari = $ai === null
+                        ? 'Yapay zeka şu an yanıt vermedi (günlük limit dolmuş veya servis yoğun olabilir). Kelime eşleşmesine göre en yakın çağrılar listeleniyor.'
+                        : 'Yapay zeka güçlü bir eşleşme bulamadı. Kelime eşleşmesine göre en yakın çağrılar listeleniyor; başvuru koşullarını resmî sayfadan kontrol edin.';
+                }
+            }
         }
 
         return view('admin.matcher.index', [
@@ -87,7 +101,8 @@ class MatcherController extends Controller
         return mb_strtolower(str_replace(['İ', 'I'], ['i', 'ı'], $s), 'UTF-8');
     }
 
-    // Metindeki anlamlı kelimelerin ilk 5 harfi (Türkçe ekleri aşmak için basit kök)
+    // Metindeki anlamlı kelimelerin ilk 4 harfi (Türkçe ekleri aşmak için basit kök).
+    // Sonuç: ['kök' => 'asıl kelime']  (asıl kelime, gerekçede göstermek için saklanır)
     private function kokler(string $metin): array
     {
         $dur = ['için', 'ile', 'olan', 'gibi', 'daha', 'çok', 'fazla', 'ancak', 'veya', 'olarak',
@@ -100,22 +115,63 @@ class MatcherController extends Controller
             if (mb_strlen($k) < 4 || in_array($k, $dur, true)) {
                 continue;
             }
-            $kokler[] = mb_substr($k, 0, 5);
+            $kok = mb_substr($k, 0, 4);
+            if (! isset($kokler[$kok])) {
+                $kokler[$kok] = $k;
+            }
         }
 
-        return array_values(array_unique($kokler));
+        return $kokler;
+    }
+
+    // Çağrının aranacak metni (küçük harf): özet, anahtar kelimeler, uygunluk, tutar ve ham sayfa metni
+    private function aramaMetni(ExternalCall $c): string
+    {
+        return $this->kucukHarf(
+            $c->ai_keywords . ' ' . $c->ai_summary . ' ' . $c->eligible . ' ' . $c->support_amount
+            . ' ' . mb_substr((string) $c->raw_content, 0, 4000)
+        );
+    }
+
+    // Yapay zeka yokken gösterilen gerekçe: sadece gerçekten eşleşen kelimeleri söyler, başka iddia içermez
+    private function kuralGerekcesi(array $kokler, ExternalCall $c): string
+    {
+        $baslik = $this->kucukHarf((string) $c->title);
+        $metin  = $this->aramaMetni($c);
+
+        $basliktaki = [];
+        $metindeki  = [];
+        foreach ($kokler as $kok => $kelime) {
+            if (str_contains($baslik, $kok)) {
+                $basliktaki[] = $kelime;
+            } elseif (str_contains($metin, $kok)) {
+                $metindeki[] = $kelime;
+            }
+        }
+
+        $puan  = (int) ($c->kural_puani ?? 0);
+        $duzey = $puan >= 6 ? 'yüksek' : ($puan >= 3 ? 'orta' : 'düşük');
+
+        $parca = [];
+        if ($basliktaki) {
+            $parca[] = 'çağrı başlığında geçen: ' . implode(', ', array_slice($basliktaki, 0, 5));
+        }
+        if ($metindeki) {
+            $parca[] = 'çağrı metninde geçen: ' . implode(', ', array_slice($metindeki, 0, 5));
+        }
+
+        return 'Kelime eşleşmesi (tahmini uyum: ' . $duzey . ', kural puanı: ' . $puan . ') — '
+            . implode('; ', $parca) . '. Başvuru koşulları resmî sayfadan kontrol edilmelidir.';
     }
 
     private function kuralPuani(array $kokler, ExternalCall $c): int
     {
         $baslik = $this->kucukHarf((string) $c->title);
-        $diger = $this->kucukHarf(
-            $c->ai_keywords . ' ' . $c->ai_summary . ' ' . $c->eligible . ' ' . $c->support_amount
-            . ' ' . mb_substr((string) $c->raw_content, 0, 4000)
-        );
+        $diger  = $this->aramaMetni($c);
 
         $puan = 0;
-        foreach ($kokler as $k) {
+        foreach (array_keys($kokler) as $k) {
+            $k = (string) $k;
             if (str_contains($baslik, $k)) {
                 $puan += 3;
             } elseif (str_contains($diger, $k)) {
