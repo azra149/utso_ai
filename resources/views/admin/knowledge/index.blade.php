@@ -5,6 +5,9 @@
 
 @section('content')
 <div class="row row-cards">
+        @if(session('ai_hata'))
+        <div class="col-12"><div class="alert alert-warning">{{ session('ai_hata') }}</div></div>
+    @endif
     <!-- Yeni Doküman Ekleme Formu -->
     <div class="col-md-4">
         <div class="card">
@@ -98,6 +101,14 @@
                                 <td class="text-muted">{{ $item->created_at->format('d.m.Y') }}</td>
                                 <td>
                                     <div class="btn-list flex-nowrap">
+                                                                                @hasanyrole('super-admin|yonetici|uzman')
+                                            @if($item->file_path && preg_match('/\.(pdf|docx)$/i', $item->file_path))
+                                                <form action="{{ route('admin.knowledge.analyze', $item->id) }}" method="POST" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').innerText = 'Analiz ediliyor...';">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">AI ile analiz et</button>
+                                                </form>
+                                            @endif
+                                        @endhasanyrole
                                         <a href="{{ route('admin.knowledge.edit', $item->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                         <form action="{{ route('admin.knowledge.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
                                             @csrf

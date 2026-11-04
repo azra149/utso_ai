@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DemandController;
 use App\Http\Controllers\Admin\FundingCallController;
 use App\Http\Controllers\Admin\EvaluationController;
 use App\Http\Controllers\Admin\EvaluationAiController;
+use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\KnowledgeBaseController;
@@ -53,6 +54,10 @@ Route::middleware('auth')->group(function () {
                 Route::post('evaluations/{evaluation}/ai-oneri', [EvaluationAiController::class, 'oner'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.evaluations.ai');
+                    Route::post('knowledge/{knowledge}/analiz', [DocumentAgentController::class, 'analyze'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
+            ->name('admin.knowledge.analyze');
+        Route::get('analyses/{analysis}', [DocumentAgentController::class, 'show'])->name('admin.analyses.show');
 
         // adres => [controller, rota adı, DEĞİŞTİREBİLEN roller]
         $moduller = [
