@@ -143,6 +143,6 @@
         </div>
     </div>
 @endif
-
+@include('admin.analyses._aktar')
 <a href="{{ route('admin.knowledge.index') }}" class="btn btn-outline-secondary">← Bilgi Bankası'na dön</a>
 @endsection
