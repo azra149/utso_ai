@@ -25,6 +25,8 @@
                 </div>
             </form>
         </div>
+
+        @include('admin.evaluations._ai')
     </div>
 </div>
 @endsection

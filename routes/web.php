@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DemandController;
 use App\Http\Controllers\Admin\FundingCallController;
 use App\Http\Controllers\Admin\EvaluationController;
+use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\KnowledgeBaseController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Admin\MatcherController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\ProjectPartnerController;
+
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -48,6 +50,9 @@ Route::middleware('auth')->group(function () {
             ->name('admin.radar.transfer');
                     Route::get('matcher', [MatcherController::class, 'index'])->name('admin.matcher.index');
         Route::post('matcher', [MatcherController::class, 'match'])->middleware('throttle:10,1')->name('admin.matcher.match');
+                Route::post('evaluations/{evaluation}/ai-oneri', [EvaluationAiController::class, 'oner'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
+            ->name('admin.evaluations.ai');
 
         // adres => [controller, rota adı, DEĞİŞTİREBİLEN roller]
         $moduller = [
