@@ -30,6 +30,12 @@ return [
         'key'   => env('YEDEK_LLM_KEY'),
         'model' => env('YEDEK_LLM_MODEL'),
     ],
+        'ollama' => [
+        'url'       => env('OLLAMA_URL'),
+        'model'     => env('OLLAMA_MODEL', 'llama3'),
+        'num_ctx'   => env('OLLAMA_NUM_CTX', 8192),
+        'max_chars' => env('OLLAMA_MAX_CHARS', 16000),
+    ],
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

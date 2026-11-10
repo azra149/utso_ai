@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ExternalCall;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use App\Services\LlmService;
 use Illuminate\Support\Facades\Log;
 
 class MatcherController extends Controller
@@ -20,7 +20,7 @@ class MatcherController extends Controller
         ]);
     }
 
-    public function match(Request $request)
+    public function match(Request $request, LlmService $llm)
     {
         $data = $request->validate(
             ['problem' => 'required|string|min:15|max:2000'],
@@ -40,11 +40,8 @@ class MatcherController extends Controller
         $uyari = null;
 
         if ($adaylar->isNotEmpty()) {
-            // 2) Önce Gemini, olmazsa yedek LLM (Groq / OpenRouter vb.)
-            $ai = $this->geminiSirala($problem, $adaylar);
-            if ($ai === null) {
-                $ai = $this->yedekSirala($problem, $adaylar);
-            }
+            // 2) Yapay zeka: önce yerel Ollama, olmazsa Gemini, o da olmazsa Groq (LlmService)
+            $ai = $this->llmSirala($llm, $problem, $adaylar);
 
             if ($ai !== null) {
                 Log::info('Eşleştirici: yapay zeka ' . count($ai) . ' sonuç döndürdü.');
@@ -254,102 +251,11 @@ class MatcherController extends Controller
         return is_array($json['eslesmeler'] ?? null) ? $json['eslesmeler'] : null;
     }
 
-    private function geminiSirala(string $problem, $adaylar): ?array
+    // Kural puanıyla ön elemeden geçen en iyi 15 aday LlmService'e gönderilir
+    private function llmSirala(LlmService $llm, string $problem, $adaylar): ?array
     {
-        $key = config('services.gemini.key');
-        if (! $key) {
-            return null;
-        }
+        $sonuc = $llm->json($this->promptHazirla($problem, $adaylar->take(15), true));
 
-        $prompt = $this->promptHazirla($problem, $adaylar);
-
-        try {
-            set_time_limit(180);
-
-            // Sırayla denenecek modeller (limit her model için ayrı sayılır)
-            $modeller = array_values(array_unique(array_filter([
-                config('services.gemini.model'),
-                'gemini-3.8-flash',
-                'gemini-flash-latest',
-            ])));
-
-            $response = null;
-            foreach ($modeller as $model) {
-                for ($deneme = 1; $deneme <= 2; $deneme++) {
-                    $response = Http::timeout(60)
-                        // Windows/XAMPP'te sertifika hatasını önlemek için sadece yerelde doğrulama kapalı
-                        ->withOptions(['verify' => ! app()->environment('local')])
-                        ->withHeaders(['x-goog-api-key' => $key])
-                        ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
-                            'contents'         => [['parts' => [['text' => $prompt]]]],
-                            'generationConfig' => ['temperature' => 0.1, 'responseMimeType' => 'application/json'],
-                        ]);
-
-                    if ($response->successful()) {
-                        break 2; // başarılı: her iki döngüden çık
-                    }
-
-                    Log::warning("Gemini hata ($model, deneme $deneme): " . $response->status() . ' ' . $response->body());
-
-                    // Sadece yoğunlukta (503) kısa bekleyip tekrar dene
-                    if ($response->status() === 503 && $deneme < 2) {
-                        sleep(3);
-                        continue;
-                    }
-
-                    // 429 (günlük limit), 404 vb.: tekrar denemenin faydası yok, sıradaki modele geç
-                    break;
-                }
-            }
-
-            if (! $response || ! $response->successful()) {
-                return null;
-            }
-
-            $parts = data_get($response->json(), 'candidates.0.content.parts', []);
-            $metin = collect($parts)->pluck('text')->implode('');
-
-            return $this->jsonCikar($metin);
-        } catch (\Throwable $e) {
-            Log::warning('Gemini istisna: ' . $e->getMessage());
-            return null;
-        }
-    }
-
-    // Yedek: OpenAI uyumlu herhangi bir sağlayıcı (Groq, OpenRouter vb.). .env'de YEDEK_LLM_* doluysa çalışır.
-    private function yedekSirala(string $problem, $adaylar): ?array
-    {
-        $url   = rtrim((string) config('services.yedek_llm.url'), '/');
-        $key   = config('services.yedek_llm.key');
-        $model = config('services.yedek_llm.model');
-
-        if (! $url || ! $key || ! $model) {
-            return null;
-        }
-
-        try {
-            // Ücretsiz planların dakikalık token sınırı düşük: en iyi 15 aday ve kısa metin
-            $prompt = $this->promptHazirla($problem, $adaylar->take(15), true);
-
-            $response = Http::timeout(60)
-                ->withOptions(['verify' => ! app()->environment('local')])
-                ->withToken($key)
-                ->post($url . '/chat/completions', [
-                    'model'           => $model,
-                    'temperature'     => 0.1,
-                    'response_format' => ['type' => 'json_object'],
-                    'messages'        => [['role' => 'user', 'content' => $prompt]],
-                ]);
-
-            if (! $response->successful()) {
-                Log::warning('Yedek LLM hata: ' . $response->status() . ' ' . $response->body());
-                return null;
-            }
-
-            return $this->jsonCikar((string) data_get($response->json(), 'choices.0.message.content', ''));
-        } catch (\Throwable $e) {
-            Log::warning('Yedek LLM istisna: ' . $e->getMessage());
-            return null;
-        }
+        return is_array($sonuc['eslesmeler'] ?? null) ? $sonuc['eslesmeler'] : null;
     }
 }

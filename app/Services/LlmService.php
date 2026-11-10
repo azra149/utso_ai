@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Tüm yapay zeka ajanlarının ortak kullandığı servis.
- * Talimatı önce Gemini'ye, olmazsa yedek sağlayıcıya (Groq vb.) gönderir.
+ * Talimatı sırayla dener: yerel Ollama -> Gemini -> yedek sağlayıcı (Groq vb.).
+ * İlk geçerli JSON cevabı veren sağlayıcının cevabı kullanılır.
  */
 class LlmService
 {
@@ -16,26 +17,29 @@ class LlmService
 
     /**
      * Talimatı gönderir, cevabı JSON olarak çözüp dizi döndürür.
-     * Hiçbir sağlayıcı cevap vermezse veya cevap JSON değilse null döner.
+     * Hiçbir sağlayıcı geçerli bir cevap vermezse null döner.
      */
     public function json(string $prompt): ?array
     {
+        foreach (['ollama', 'gemini', 'yedek'] as $saglayici) {
+            $this->sonModel = null;
+
+            $metin = $this->{$saglayici}($prompt);
+            if ($metin === null) {
+                continue;
+            }
+
+            $sonuc = $this->jsonCikar($metin);
+            if (! empty($sonuc)) {
+                return $sonuc;
+            }
+
+            Log::warning('LlmService: cevap geçerli JSON değil, sıradaki sağlayıcı deneniyor. Model: ' . $this->sonModel);
+        }
+
         $this->sonModel = null;
 
-        $metin = $this->gemini($prompt);
-        if ($metin === null) {
-            $metin = $this->yedek($prompt);
-        }
-        if ($metin === null) {
-            return null;
-        }
-
-        $sonuc = $this->jsonCikar($metin);
-        if ($sonuc === null) {
-            Log::warning('LlmService: cevap JSON olarak çözülemedi. Model: ' . $this->sonModel);
-        }
-
-        return $sonuc;
+        return null;
     }
 
     private function jsonCikar(string $metin): ?array
@@ -47,6 +51,59 @@ class LlmService
         $json = json_decode($m[0], true);
 
         return is_array($json) ? $json : null;
+    }
+
+    // Yerel Ollama (internet ve günlük limit gerektirmez). Kapalıysa veya talimat çok uzunsa atlanır.
+    private function ollama(string $prompt): ?string
+    {
+        $url   = rtrim((string) config('services.ollama.url'), '/');
+        $model = config('services.ollama.model');
+
+        if (! $url || ! $model) {
+            return null;
+        }
+
+        // Küçük bağlam penceresinde talimatın başı kırpılmasın diye uzun talimatları buluta bırak
+        $enFazla = (int) config('services.ollama.max_chars', 16000);
+        if (mb_strlen($prompt) > $enFazla) {
+            Log::info('LlmService Ollama atlandı: talimat çok uzun (' . mb_strlen($prompt) . ' karakter).');
+            return null;
+        }
+
+        try {
+            set_time_limit(400);
+
+            $response = Http::connectTimeout(3)
+                ->timeout(300)
+                ->post($url . '/api/chat', [
+                    'model'    => $model,
+                    'stream'   => false,
+                    'format'   => 'json',
+                    'messages' => [['role' => 'user', 'content' => $prompt]],
+                    'options'  => [
+                        'temperature' => 0.1,
+                        'num_ctx'     => (int) config('services.ollama.num_ctx', 8192),
+                    ],
+                ]);
+
+            if (! $response->successful()) {
+                Log::warning('LlmService Ollama hata: ' . $response->status() . ' ' . mb_substr($response->body(), 0, 300));
+                return null;
+            }
+
+            $metin = (string) data_get($response->json(), 'message.content', '');
+            if (trim($metin) === '') {
+                return null;
+            }
+
+            $this->sonModel = 'ollama:' . $model;
+
+            return $metin;
+        } catch (\Throwable $e) {
+            // Ollama çalışmıyorsa sessizce sıradaki sağlayıcıya geç
+            Log::info('LlmService Ollama kullanılamadı: ' . $e->getMessage());
+            return null;
+        }
     }
 
     private function gemini(string $prompt): ?string
