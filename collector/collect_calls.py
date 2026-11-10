@@ -5,6 +5,7 @@ KOSGEB ve TÜBİTAK sayfalarından güncel çağrı / destek bilgilerini çeker,
 LLM ile özetler ve  storage/app/collector/calls.json  dosyasına yazar.
 Ardından:  php artisan calls:import
 """
+import argparse
 import hashlib
 import json
 import os
@@ -12,7 +13,7 @@ import re
 import time
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -114,11 +115,23 @@ def find_deadline(text, today=None):
     return gelecek[0] if gelecek else max(cands)
 
 
+def http_get(url, timeout=30):
+    """Kamu siteleri bazen sertifika zinciri hatası verir; bu durumda doğrulamasız bir kez daha dener."""
+    try:
+        return requests.get(url, headers=HEADERS, timeout=timeout)
+    except requests.exceptions.SSLError:
+        import urllib3
+        urllib3.disable_warnings()
+        return requests.get(url, headers=HEADERS, timeout=timeout, verify=False)
+
+
 def get_soup(url):
     time.sleep(1)  # siteleri yormamak için
-    r = requests.get(url, headers=HEADERS, timeout=30)
+    r = http_get(url)
     r.raise_for_status()
-    r.encoding = "utf-8"
+    ct = r.headers.get("content-type", "").lower()
+    if "charset" not in ct or "utf-8" in ct:
+        r.encoding = "utf-8"
     return BeautifulSoup(r.text, "html.parser")
 
 
@@ -283,6 +296,262 @@ def fetch_kosgeb():
     return parse_kosgeb_pages(pages)
 
 
+# ---------------------------------------------------------------- kaynak ayarları
+SOURCES_FILE = Path(__file__).resolve().parent / "kaynaklar.json"
+DEFAULT_SOURCES = {
+    "eu": {"aktif": True, "max_sayfa": 6, "sayfa_boyutu": 100,
+           "programlar": {"Horizon Europe": "43108390", "Erasmus+": "43353764",
+                          "Single Market Programme": "43252476"}},
+    "kaynaklar": [],
+}
+
+
+def load_sources():
+    if SOURCES_FILE.exists():
+        try:
+            cfg = json.loads(SOURCES_FILE.read_text(encoding="utf-8-sig"))
+            cfg.setdefault("eu", DEFAULT_SOURCES["eu"])
+            cfg.setdefault("kaynaklar", [])
+            return cfg
+        except Exception as e:
+            print(f"uyarı: kaynaklar.json okunamadı ({e}); varsayılanlar kullanılıyor")
+    return DEFAULT_SOURCES
+
+
+# ---------------------------------------------------------------- AB: Funding & Tenders (resmi API)
+EU_API = "https://api.tech.ec.europa.eu/search-api/prod/rest/search"
+EU_TOPIC = "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/"
+
+# İngilizce AB metinlerine, Türkçe kelime eşleşmesi için sözlükten Türkçe anahtar kelimeler eklenir
+EN_TR = {
+    "sme": "KOBİ", "small and medium": "KOBİ", "digital": "dijital", "energy": "enerji",
+    "green": "yeşil dönüşüm", "skills": "beceri", "education": "eğitim", "training": "eğitim",
+    "vocational": "mesleki eğitim", "youth": "gençlik", "innovation": "inovasyon",
+    "research": "Ar-Ge araştırma", "climate": "iklim", "circular": "döngüsel ekonomi",
+    "entrepreneur": "girişimcilik", "export": "ihracat", "internationali": "uluslararasılaşma",
+    "tourism": "turizm", "agri": "tarım", "food": "gıda", "textile": "tekstil", "health": "sağlık",
+    "water": "su", "waste": "atık", "recycl": "geri dönüşüm", "artificial intelligence": "yapay zeka",
+    "industry": "sanayi", "industrial": "sanayi", "startup": "girişim", "women": "kadın",
+    "employment": "istihdam", "jobs": "istihdam", "cooperation": "işbirliği", "partnership": "ortaklık",
+    "cluster": "kümelenme", "trade": "ticaret", "manufactur": "imalat üretim", "sustainab": "sürdürülebilirlik",
+    "cyber": "siber güvenlik", "mobility": "hareketlilik", "networks": "ağ", "quality": "kalite",
+}
+
+
+def _ilk(v):
+    if isinstance(v, list):
+        return _ilk(v[0]) if v else ""
+    return "" if v is None else str(v)
+
+
+def _tum(v):
+    if isinstance(v, list):
+        return [str(x) for x in v if x]
+    return [str(v)] if v else []
+
+
+def _html_temizle(s):
+    return re.sub(r"\s+", " ", BeautifulSoup(s or "", "html.parser").get_text(" ", strip=True)).strip()
+
+
+def _iso_tarih(v):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", str(v or ""))
+    return m.group(1) if m else None
+
+
+def turkce_anahtar(metin):
+    low = metin.lower()
+    bulunan = []
+    for en, tr in EN_TR.items():
+        if en in low and tr not in bulunan:
+            bulunan.append(tr)
+    return ", ".join(bulunan)
+
+
+def eu_kaydi(x, program_adi):
+    """SEDIA arama sonucundan tek bir çağrı kaydı üretir. Eksik alanlar boş bırakılır, uydurulmaz."""
+    md = x.get("metadata") or {}
+    kimlik = _ilk(md.get("identifier")) or _ilk(x.get("reference"))
+    baslik = _html_temizle(_ilk(md.get("title")) or _ilk(x.get("title")) or _ilk(x.get("summary")))
+    if not kimlik or not baslik:
+        return None
+
+    bitisler = [t for t in (_iso_tarih(d) for d in _tum(md.get("deadlineDate"))) if t]
+    deadline = max(bitisler) if bitisler else None
+    baslangic = _iso_tarih(_ilk(md.get("startDate")))
+
+    aciklama = _html_temizle(_ilk(md.get("description")) or _ilk(md.get("descriptionByte"))
+                             or _ilk(x.get("content")) or _ilk(x.get("summary")))
+    cagri = _html_temizle(_ilk(md.get("callTitle")))
+    satirlar = [baslik, f"Program: {program_adi}"]
+    if cagri:
+        satirlar.append(f"Çağrı: {cagri}")
+    satirlar.append(f"Referans: {kimlik}")
+    if deadline:
+        satirlar.append(f"Son başvuru tarihi: {deadline}")
+    if aciklama:
+        satirlar.append(aciklama)
+    metin = "\n".join(satirlar)[:6000]
+    tr = turkce_anahtar(metin)
+    if tr:
+        metin += f"\nAnahtar kelimeler (TR): {tr}"
+
+    return {
+        "source": f"AB - {program_adi}", "title": baslik[:300], "url": EU_TOPIC + kimlik.lower(),
+        "call_code": kimlik, "deadline": deadline, "published_at": baslangic,
+        "raw_content": metin, "hazir": True,
+    }
+
+
+def fetch_eu(cfg, limit=None):
+    sonuc, gorulen = [], set()
+    boyut = int(cfg.get("sayfa_boyutu", 100))
+    max_sayfa = int(cfg.get("max_sayfa", 6))
+    for program_adi, program_id in (cfg.get("programlar") or {}).items():
+        sorgu = {"bool": {"must": [
+            {"terms": {"type": ["1", "2", "8"]}},
+            {"terms": {"status": ["31094501", "31094502"]}},   # yaklaşan + açık
+            {"terms": {"frameworkProgramme": [str(program_id)]}},
+        ]}}
+        sayi = 0
+        for sayfa in range(1, max_sayfa + 1):
+            time.sleep(1)
+            r = requests.post(
+                EU_API,
+                params={"apiKey": "SEDIA", "text": "***", "pageSize": boyut, "pageNumber": sayfa},
+                files={"sort": (None, json.dumps({"order": "DESC", "field": "startDate"})),
+                       "query": (None, json.dumps(sorgu)),
+                       "languages": (None, '["en"]')},
+                headers=HEADERS, timeout=60)
+            r.raise_for_status()
+            sonuclar = (r.json() or {}).get("results") or []
+            if not sonuclar:
+                break
+            for x in sonuclar:
+                kayit = eu_kaydi(x, program_adi)
+                if kayit and kayit["call_code"] not in gorulen:
+                    gorulen.add(kayit["call_code"])
+                    sonuc.append(kayit)
+                    sayi += 1
+                    if limit and sayi >= limit:
+                        break
+            if (limit and sayi >= limit) or len(sonuclar) < boyut:
+                break
+        print(f"   {program_adi}: {sayi} çağrı")
+    return sonuc
+
+
+# ---------------------------------------------------------------- Genel kurum tarayıcısı
+LISTE_ETIKET = ["duyuru", "haber", "çağrı", "ilan", "destek", "hibe", "program", "proje"]
+CAGRI_ANAHTAR = ["çağrı", "başvuru", "destek", "hibe", "program", "ilan", "teklif", "kredi",
+                 "finansman", "proje", "fon", "teşvik", "eğitim", "hibe"]
+CAGRI_HARIC = ["ihale", "fuar", "ziyaret", "tören", "taziye", "bayram", "sonuçları", "sonuçlar",
+               "açıklandı", "imzalandı", "kutlu", "gerçekleştirildi", "toplantısı", "mezun",
+               "ödül töreni", "başsağlığı", "anma"]
+DOSYA_UZANTI = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".rar", ".jpg", ".jpeg", ".png", ".mp4")
+SONRAKI_YAZI = {"sonraki", "ileri", "next", "sonraki sayfa", "›", "»", ">", ">>"}
+
+
+def alan_adi(url):
+    return urlparse(url).netloc.lower().replace("www.", "", 1)
+
+
+def ayni_site(link, alan):
+    a = alan_adi(link)
+    return a == alan or a.endswith("." + alan)
+
+
+def temiz_baslik(a):
+    t = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
+    return t.replace("Detaylı bilgi için tıklayınız.", "").strip()
+
+
+def kesfet_liste_sayfalari(kok_url, soup, alan, en_cok=6):
+    """Ana sayfadaki 'Duyurular / Haberler / Destekler / Çağrılar' gibi liste sayfalarını bulur."""
+    bulunan = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"].split("#")[0].strip()
+        if not href or href.startswith(("mailto:", "tel:", "javascript:")) or href.lower().endswith(DOSYA_UZANTI):
+            continue
+        yazi = tr_lower(a.get_text(" ", strip=True))
+        if 3 <= len(yazi) <= 40 and any(k in yazi for k in LISTE_ETIKET):
+            link = urljoin(kok_url, href)
+            if ayni_site(link, alan) and link != kok_url and link not in bulunan:
+                bulunan.append(link)
+    return bulunan[:en_cok]
+
+
+def cagri_baglantilari(sayfa_url, soup, alan, atla):
+    """Bir liste sayfasındaki çağrıya benzeyen detay bağlantılarını {link: başlık} olarak verir."""
+    sonuc = {}
+    for a in soup.find_all("a", href=True):
+        href = a["href"].split("#")[0].strip()
+        if not href or href.startswith(("mailto:", "tel:", "javascript:")) or href.lower().endswith(DOSYA_UZANTI):
+            continue
+        link = urljoin(sayfa_url, href)
+        if not ayni_site(link, alan) or link in atla:
+            continue
+        baslik = temiz_baslik(a)
+        if len(baslik) < 20:
+            continue
+        low = tr_lower(baslik)
+        if any(h in low for h in CAGRI_HARIC):
+            continue
+        if not any(k in low for k in CAGRI_ANAHTAR):
+            continue
+        sonuc.setdefault(link, baslik[:300])
+    return sonuc
+
+
+def sonraki_sayfa(soup, url):
+    a = soup.find("a", href=True, rel=lambda r: r and "next" in (r if isinstance(r, list) else [r]))
+    if not a:
+        for x in soup.find_all("a", href=True):
+            if tr_lower(x.get_text(" ", strip=True)) in SONRAKI_YAZI:
+                a = x
+                break
+    return urljoin(url, a["href"]) if a else None
+
+
+def fetch_genel(k, limit=None):
+    kok = k["kok"]
+    ad = k["ad"]
+    alan = alan_adi(kok)
+    max_sayfa = int(k.get("max_sayfa", 4))
+    max_kayit = int(limit or k.get("max_kayit", 80))
+
+    ana = get_soup(kok)
+    listeler = list(k.get("liste_urller") or [])
+    for u in kesfet_liste_sayfalari(kok, ana, alan):
+        if u not in listeler:
+            listeler.append(u)
+    print(f"   liste sayfaları: {len(listeler)} ({', '.join(u[-40:] for u in listeler[:4])})")
+
+    atla = {kok, *listeler}
+    sonuc = dict(cagri_baglantilari(kok, ana, alan, atla))
+    for liste in listeler[:8]:
+        url = liste
+        for _ in range(max_sayfa):
+            if len(sonuc) >= max_kayit:
+                break
+            try:
+                soup = get_soup(url)
+            except Exception as e:
+                print(f"   uyarı: {url[-50:]} alınamadı ({e})")
+                break
+            for l, b in cagri_baglantilari(url, soup, alan, atla).items():
+                sonuc.setdefault(l, b)
+            nxt = sonraki_sayfa(soup, url)
+            if not nxt or nxt == url:
+                break
+            url = nxt
+        if len(sonuc) >= max_kayit:
+            break
+
+    return [{"source": ad, "title": b, "url": l, "call_code": None, "deadline": None, "published_at": None}
+            for l, b in list(sonuc.items())[:max_kayit]]
+
+
 # ---------------------------------------------------------------- LLM
 PROMPT = """Sen UTSO (Uşak Ticaret ve Sanayi Odası) Proje Departmanı için çalışan bir fon ve çağrı analistisin.
 Aşağıdaki resmi kurum sayfa metnini incele. SADECE JSON döndür, başka hiçbir şey yazma.
@@ -356,31 +625,75 @@ def load_old():
     return {}
 
 
+def parse_args():
+    p = argparse.ArgumentParser(description="UTSO çağrı toplayıcı")
+    p.add_argument("--kaynak", action="append", default=[],
+                   help="Sadece bu kaynakları çalıştır (ad içinde geçen kelime). Örn: --kaynak ab --kaynak zafer")
+    p.add_argument("--max", type=int, default=0, help="Her kaynaktan en fazla bu kadar kayıt al (deneme için)")
+    return p.parse_args()
+
+
 def main():
+    args = parse_args()
     print(f"LLM sağlayıcı: {PROVIDER}")
     old = load_old()
-    items = []
-    for name, fn in (("TÜBİTAK", fetch_tubitak), ("KOSGEB", fetch_kosgeb)):
+    cfg = load_sources()
+    secilen = [x.lower() for x in args.kaynak]
+    limit = args.max or None
+
+    def uygun(*adlar):
+        return not secilen or any(sec in tr_lower(a) for sec in secilen for a in adlar)
+
+    gorevler = []
+    if uygun("tübitak", "tubitak"):
+        gorevler.append(("TÜBİTAK", fetch_tubitak))
+    if uygun("kosgeb"):
+        gorevler.append(("KOSGEB", fetch_kosgeb))
+    if cfg["eu"].get("aktif", True) and uygun("ab", "eu", "avrupa", "horizon", "erasmus"):
+        gorevler.append(("AB (Funding & Tenders)", lambda: fetch_eu(cfg["eu"], limit)))
+    for k in cfg["kaynaklar"]:
+        if k.get("aktif", True) and uygun(k["ad"]):
+            gorevler.append((k["ad"], lambda k=k: fetch_genel(k, limit)))
+
+    items, rapor = [], []
+    for name, fn in gorevler:
+        print(f"\n== {name} ==")
         try:
             found = fn()
+            if limit and name in ("TÜBİTAK", "KOSGEB"):
+                found = found[:limit]
             print(f"{name}: {len(found)} kayıt bulundu")
             items += found
+            rapor.append([name, len(found), 0, 0, ""])
         except Exception as e:
             print(f"{name} alınamadı: {e}")
+            rapor.append([name, 0, 0, 0, str(e)[:80]])
+
+    def rapor_satiri(kaynak):
+        for r in rapor:
+            if kaynak == r[0] or kaynak.startswith("AB - ") and r[0].startswith("AB"):
+                return r
+        return None
 
     out = []
     for i, it in enumerate(items, 1):
         print(f"[{i}/{len(items)}] {it['source']} - {it['title'][:70]}")
         it["uid"] = hashlib.sha1(it["url"].encode("utf-8")).hexdigest()
-        try:
-            text, published = fetch_detail(it["url"], min_words=5 if it["source"] == "KOSGEB" else 0)
-        except Exception as e:
-            print(f"   sayfa alınamadı: {e}")
-            continue
+        r = rapor_satiri(it["source"])
+        if it.get("hazir"):
+            text, published = it["raw_content"], None
+        else:
+            try:
+                text, published = fetch_detail(it["url"], min_words=5 if it["source"] == "KOSGEB" else 4
+                                               if it["source"] not in ("TÜBİTAK",) else 0)
+            except Exception as e:
+                print(f"   sayfa alınamadı: {e}")
+                continue
         it["raw_content"] = text
         it["content_hash"] = hashlib.sha1(text.encode("utf-8")).hexdigest()
         it["published_at"] = it["published_at"] or published
         it["fetched_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        it.pop("hazir", None)
 
         # Son başvuru tarihi: önce kural (metinden), bulunamazsa aşağıda yapay zekâ önerisi
         if not it["deadline"]:
@@ -403,9 +716,18 @@ def main():
             if res and not it["deadline"]:
                 it["deadline"] = res.get("son_basvuru")
         out.append(it)
+        if r:
+            r[2] += 1
+            r[3] += 1 if it.get("deadline") else 0
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUT_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("\n================ KAYNAK RAPORU ================")
+    print(f"{'Kaynak':<34}{'Bulunan':>8}{'Alınan':>8}{'Tarihli':>8}  Not")
+    for ad, bulunan, alinan, tarihli, hata in rapor:
+        durum = hata or ("0 kayıt: sayfa yapısı uymuyor olabilir" if bulunan == 0 else "")
+        print(f"{ad[:33]:<34}{bulunan:>8}{alinan:>8}{tarihli:>8}  {durum}")
     print(f"\nBitti: {len(out)} kayıt yazıldı -> {OUT_FILE}")
     print("Şimdi şunu çalıştırın:  php artisan calls:import")
 
