@@ -111,6 +111,7 @@
                         <td><span class="badge {{ $renk }}">{{ $project->stage }}</span></td>
                         <td>
                             <div class="btn-list flex-nowrap">
+                                <a href="{{ route('admin.projects.design', $project->id) }}" class="btn btn-sm btn-outline-secondary">Tasarım</a>
                                 <a href="{{ route('admin.projects.edit', $project->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <form action="{{ route('admin.projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Bu projeyi silmek istediğinize emin misiniz?');">
                                     @csrf

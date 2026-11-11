@@ -18,15 +18,30 @@ class Project extends Model
 
     public const ROLES = ['Proje Sahibi', 'Proje Ortağı'];
 
+    public const DESIGN_STATUSES = ['Taslak', 'Onay Bekliyor', 'Onaylandı', 'Düzeltme Gerekli'];
+
     protected $fillable = [
         'title', 'code', 'manager', 'program', 'budget', 'currency', 'stage', 'role',
         'partners', 'start_date', 'end_date', 'contract_date', 'description', 'strategic_goal_id',
         'evaluation_id', 'funding_call_id',
+        'problem', 'need', 'general_objective', 'specific_objectives', 'target_group',
+        'expected_outputs', 'expected_results', 'indicators', 'expected_impact',
+        'stakeholders', 'assumptions', 'sustainability_plan', 'dissemination_plan', 'visibility_plan',
+        'design_status', 'design_note', 'design_approved_by', 'design_approved_at',
+    ];
+
+    protected $casts = [
+        'design_approved_at' => 'datetime',
     ];
 
     public function tasks()
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function projectPartners()
+    {
+        return $this->hasMany(ProjectPartner::class);
     }
 
     public function strategicGoal()
