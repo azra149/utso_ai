@@ -140,7 +140,7 @@ def pdf_text(url, max_chars=6000):
     try:
         import fitz  # PyMuPDF
         time.sleep(1)
-        r = requests.get(url, headers=HEADERS, timeout=60)
+        r = http_get(url, timeout=60)
         r.raise_for_status()
         if len(r.content) > 15_000_000:  # 15 MB üstü PDF'leri atla
             return ""
@@ -419,9 +419,9 @@ def fetch_eu(cfg, limit=None):
             r = requests.post(
                 EU_API,
                 params={"apiKey": "SEDIA", "text": "***", "pageSize": boyut, "pageNumber": sayfa},
-                files={"sort": (None, json.dumps({"order": "DESC", "field": "startDate"})),
-                       "query": (None, json.dumps(sorgu)),
-                       "languages": (None, '["en"]')},
+                files={"sort": ("blob", json.dumps({"order": "DESC", "field": "startDate"}), "application/json"),
+                       "query": ("blob", json.dumps(sorgu), "application/json"),
+                       "languages": ("blob", '["en"]', "application/json")},
                 headers=HEADERS, timeout=60)
             r.raise_for_status()
             sonuclar = (r.json() or {}).get("results") or []
@@ -629,8 +629,46 @@ def parse_args():
     p = argparse.ArgumentParser(description="UTSO çağrı toplayıcı")
     p.add_argument("--kaynak", action="append", default=[],
                    help="Sadece bu kaynakları çalıştır (ad içinde geçen kelime). Örn: --kaynak ab --kaynak zafer")
-    p.add_argument("--max", type=int, default=0, help="Her kaynaktan en fazla bu kadar kayıt al (deneme için)")
+    p.add_argument("--max", type=int, default=0,
+                   help="Her kaynaktan en fazla bu kadar kayıt al (deneme için; calls.json'a DOKUNMAZ, calls.test.json'a yazar)")
+    p.add_argument("--tani", action="store_true",
+                   help="Kayıt toplamaz; seçilen kurumların sayfa yapısını inceleyip rapor verir")
     return p.parse_args()
+
+
+def tani(k):
+    """Bir kurumun neden 0 kayıt verdiğini anlamak için sayfa yapısını raporlar."""
+    kok = k["kok"]
+    alan = alan_adi(kok)
+    print(f"\n===== {k['ad']}  ({kok})")
+    try:
+        r = http_get(kok)
+        print(f"durum: {r.status_code} | son adres: {r.url} | boyut: {len(r.text)} karakter")
+        soup = get_soup(kok)
+    except Exception as e:
+        print(f"AÇILAMADI: {e}")
+        return
+    baglantilar = soup.find_all("a", href=True)
+    print(f"bağlantı: {len(baglantilar)} | script: {len(soup.find_all('script'))}")
+    if len(baglantilar) < 15 and len(soup.find_all("script")) > 5:
+        print("-> Sayfa büyük olasılıkla JavaScript ile oluşuyor; bu yöntemle okunamaz.")
+    listeler = kesfet_liste_sayfalari(kok, soup, alan)
+    print(f"bulunan liste sayfaları: {len(listeler)}")
+    for u in listeler[:6]:
+        print("   ", u)
+    adaylar = cagri_baglantilari(kok, soup, alan, {kok, *listeler})
+    print(f"ana sayfadaki çağrı benzeri bağlantı: {len(adaylar)}")
+    for l, b in list(adaylar.items())[:5]:
+        print("   ", b[:70], "->", l[-50:])
+    print("--- menüdeki ilk 25 kısa bağlantı yazısı")
+    n = 0
+    for a in baglantilar:
+        yazi = " ".join(a.get_text(" ", strip=True).split())
+        if 3 <= len(yazi) <= 60:
+            print("   ", yazi[:50], "->", a["href"][:60])
+            n += 1
+            if n >= 25:
+                break
 
 
 def main():
@@ -643,6 +681,12 @@ def main():
 
     def uygun(*adlar):
         return not secilen or any(sec in tr_lower(a) for sec in secilen for a in adlar)
+
+    if args.tani:
+        for k in cfg["kaynaklar"]:
+            if uygun(k["ad"]):
+                tani(k)
+        return
 
     gorevler = []
     if uygun("tübitak", "tubitak"):
@@ -720,16 +764,47 @@ def main():
             r[2] += 1
             r[3] += 1 if it.get("deadline") else 0
 
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    hedef = OUT_FILE
+    if limit:
+        hedef = OUT_FILE.with_name("calls.test.json")   # deneme: asıl dosyaya dokunma
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+
+    if not out:
+        print("\nUYARI: hiç kayıt toplanamadı. Mevcut dosyaya DOKUNULMADI:", hedef)
+    else:
+        final = out
+        if not limit and OUT_FILE.exists():
+            try:
+                eski = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+            except Exception:
+                eski = []
+            # Bu çalıştırmada kayıt getiren kaynakların eski kayıtları değişir; diğer kaynaklar korunur
+            yeni_kaynaklar = {x["source"] for x in out}
+            ab_calisti = any(k.startswith("AB - ") for k in yeni_kaynaklar)
+            korunan = [x for x in eski
+                       if x.get("source") not in yeni_kaynaklar
+                       and not (ab_calisti and str(x.get("source", "")).startswith("AB - "))]
+            if korunan:
+                print(f"Bu çalıştırmada olmayan kaynaklardan {len(korunan)} eski kayıt korundu.")
+            final = korunan + out
+            OUT_FILE.with_name("calls.json.bak").write_text(
+                json.dumps(eski, ensure_ascii=False), encoding="utf-8")
+        hedef.write_text(json.dumps(final, ensure_ascii=False, indent=2), encoding="utf-8")
+        out = final
 
     print("\n================ KAYNAK RAPORU ================")
     print(f"{'Kaynak':<34}{'Bulunan':>8}{'Alınan':>8}{'Tarihli':>8}  Not")
     for ad, bulunan, alinan, tarihli, hata in rapor:
         durum = hata or ("0 kayıt: sayfa yapısı uymuyor olabilir" if bulunan == 0 else "")
         print(f"{ad[:33]:<34}{bulunan:>8}{alinan:>8}{tarihli:>8}  {durum}")
-    print(f"\nBitti: {len(out)} kayıt yazıldı -> {OUT_FILE}")
-    print("Şimdi şunu çalıştırın:  php artisan calls:import")
+    if not out:
+        print("\nHiçbir şey yazılmadı. Yukarıdaki kaynak raporuna bakın; gerekirse: python collector\\collect_calls.py --tani")
+        return
+    print(f"\nBitti: dosyada toplam {len(out)} kayıt var -> {hedef}")
+    if limit:
+        print("Bu bir DENEME çalıştırmasıydı; php artisan calls:import komutunu çalıştırmayın.")
+    else:
+        print("Şimdi şunu çalıştırın:  php artisan calls:import")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Çağrı Radarı - UTSO')
-@section('header', 'Çağrı Radarı: KOSGEB & TÜBİTAK')
+@section('header', 'Çağrı Radarı: Ulusal ve Uluslararası Fonlar')
 
 @section('content')
 
@@ -23,8 +23,8 @@
             <div class="col-lg-2">
                 <select name="source" class="form-select form-select-lg">
                     <option value="">Tüm kurumlar</option>
-                    @foreach(['KOSGEB', 'TÜBİTAK'] as $kurum)
-                        <option value="{{ $kurum }}" {{ $source == $kurum ? 'selected' : '' }}>{{ $kurum }}</option>
+                    @foreach($kaynaklar as $kurum)                        <option value="{{ $kurum }}" {{ $source == $kurum ? 'selected' : '' }}>{{ $kurum }}</option>
+                 
                     @endforeach
                 </select>
             </div>
@@ -38,7 +38,7 @@
             </div>
         </form>
         <div class="text-muted small mt-3">
-            {{ $calls->count() }} çağrı listeleniyor · Toplam kayıt: {{ $total }}
+            {{ $calls->total() }} çağrı listeleniyor · Toplam kayıt: {{ $total }}
             @if($lastFetched)
                 · Son güncelleme: {{ \Carbon\Carbon::parse($lastFetched)->format('d.m.Y H:i') }}
             @endif
@@ -66,7 +66,7 @@
             <div class="card h-100">
                 <div class="card-body d-flex flex-column">
                     <div class="mb-2">
-                        <span class="badge {{ $call->source == 'KOSGEB' ? 'bg-blue text-blue-fg' : 'bg-green text-green-fg' }}">{{ $call->source }}</span>
+                        <span class="badge {{ str_starts_with($call->source, 'AB') ? 'bg-indigo text-indigo-fg' : ($call->source == 'KOSGEB' ? 'bg-blue text-blue-fg' : ($call->source == 'TÜBİTAK' ? 'bg-green text-green-fg' : 'bg-orange text-orange-fg')) }}">{{ $call->source }}</span>
                         @if($call->call_code)
                             <span class="badge bg-secondary-lt">#{{ $call->call_code }}</span>
                         @endif
@@ -138,4 +138,5 @@
         @endif
     @endforelse
 </div>
+<div class="mt-3">{{ $calls->links('pagination::bootstrap-5') }}</div>
 @endsection

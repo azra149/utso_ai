@@ -33,9 +33,10 @@ class RadarController extends Controller
             });
         }
 
-        $calls = $query->orderByRaw('deadline is null asc')->orderBy('deadline')->get();
+        $calls = $query->orderByRaw('deadline is null asc')->orderBy('deadline')->paginate(30)->withQueryString();
 
         return view('admin.radar.index', [
+            'kaynaklar'   => ExternalCall::query()->select('source')->distinct()->orderBy('source')->pluck('source'),
             'calls'       => $calls,
             'q'           => $q,
             'source'      => $source,
