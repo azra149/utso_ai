@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EvaluationController;
 use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
+use App\Http\Controllers\Admin\ProjectGateController;           
 use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\AnalysisTransferController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -67,6 +68,18 @@ Route::middleware('auth')->group(function () {
         Route::post('projects/{project}/tasarim/karar', [ProjectDesignController::class, 'decide'])
             ->middleware('role:super-admin|yonetici')
             ->name('admin.projects.design.decide');
+                    Route::get('projects/{project}/kapilar', [ProjectGateController::class, 'index'])->name('admin.projects.gates');
+        Route::get('projects/{project}/kapilar/{gate}', [ProjectGateController::class, 'show'])
+            ->whereIn('gate', ['kalite', 'kickoff', 'kapanis', 'kurumsal'])
+            ->name('admin.projects.gate');
+        Route::put('projects/{project}/kapilar/{gate}', [ProjectGateController::class, 'update'])
+            ->whereIn('gate', ['kalite', 'kickoff', 'kapanis', 'kurumsal'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.projects.gate.update');
+        Route::post('projects/{project}/kapilar/{gate}/karar', [ProjectGateController::class, 'decide'])
+            ->whereIn('gate', ['kalite', 'kickoff', 'kapanis', 'kurumsal'])
+            ->middleware('role:super-admin|yonetici')
+            ->name('admin.projects.gate.decide');
                     Route::post('knowledge/{knowledge}/analiz', [DocumentAgentController::class, 'analyze'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.knowledge.analyze');

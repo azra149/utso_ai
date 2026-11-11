@@ -43,7 +43,10 @@ class Project extends Model
     {
         return $this->hasMany(ProjectPartner::class);
     }
-
+    public function gates()
+    {
+        return $this->hasMany(ProjectGate::class);
+    }
     public function strategicGoal()
     {
         return $this->belongsTo(StrategicGoal::class);
