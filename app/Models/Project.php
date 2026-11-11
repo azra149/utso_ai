@@ -21,15 +21,26 @@ class Project extends Model
     protected $fillable = [
         'title', 'code', 'manager', 'program', 'budget', 'currency', 'stage', 'role',
         'partners', 'start_date', 'end_date', 'contract_date', 'description', 'strategic_goal_id',
+        'evaluation_id', 'funding_call_id',
     ];
 
     public function tasks()
     {
-        
         return $this->hasMany(Task::class);
     }
-        public function strategicGoal()
+
+    public function strategicGoal()
     {
         return $this->belongsTo(StrategicGoal::class);
+    }
+
+    public function evaluation()
+    {
+        return $this->belongsTo(Evaluation::class);
+    }
+
+    public function fundingCall()
+    {
+        return $this->belongsTo(FundingCall::class);
     }
 }

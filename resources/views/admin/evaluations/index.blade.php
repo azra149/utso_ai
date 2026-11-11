@@ -89,6 +89,16 @@
                         </td>
                         <td>
                             <div class="btn-list flex-nowrap">
+                                                                @hasanyrole('super-admin|yonetici|uzman')
+                                    @if($eval->project)
+                                        <a href="{{ route('admin.projects.edit', $eval->project->id) }}" class="btn btn-sm btn-outline-success">Projeye git</a>
+                                    @elseif($eval->decision === 'GO' && $eval->approval_status === 'Onaylandı')
+                                        <form action="{{ route('admin.evaluations.project', $eval->id) }}" method="POST" onsubmit="return confirm('Bu değerlendirmeden yeni bir proje oluşturulsun mu?');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-success">Proje oluştur</button>
+                                        </form>
+                                    @endif
+                                @endhasanyrole
                                 <a href="{{ route('admin.evaluations.edit', $eval->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <form action="{{ route('admin.evaluations.destroy', $eval->id) }}" method="POST" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
                                     @csrf

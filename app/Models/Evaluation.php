@@ -48,7 +48,10 @@ class Evaluation extends Model
     {
         return $this->belongsTo(FundingCall::class);
     }
-
+    public function project()
+    {
+        return $this->hasOne(Project::class);
+    }
     // Puan (100 üzerinden) ve sistem önerisi
     public static function calculate(array $criteria): array
     {

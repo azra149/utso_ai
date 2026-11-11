@@ -54,7 +54,7 @@ class EvaluationController extends Controller
 
     public function index()
     {
-        $evaluations = Evaluation::with('fundingCall')->latest()->get();
+        $evaluations = Evaluation::with(['fundingCall', 'project'])->latest()->get();
         $calls = FundingCall::orderBy('title')->get();
 
         return view('admin.evaluations.index', compact('evaluations', 'calls'));

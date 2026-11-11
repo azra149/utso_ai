@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DemandController;
 use App\Http\Controllers\Admin\FundingCallController;
 use App\Http\Controllers\Admin\EvaluationController;
 use App\Http\Controllers\Admin\EvaluationAiController;
+use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\AnalysisTransferController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -55,6 +56,9 @@ Route::middleware('auth')->group(function () {
                 Route::post('evaluations/{evaluation}/ai-oneri', [EvaluationAiController::class, 'oner'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.evaluations.ai');
+                    Route::post('evaluations/{evaluation}/proje', [EvaluationProjectController::class, 'store'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:10,1'])
+            ->name('admin.evaluations.project');
                     Route::post('knowledge/{knowledge}/analiz', [DocumentAgentController::class, 'analyze'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.knowledge.analyze');
