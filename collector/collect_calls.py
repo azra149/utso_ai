@@ -66,17 +66,41 @@ def find_dates(text):
     return found
 
 
+# Tarih kalıpları (küçük harfe çevrilmiş metin üzerinde)
+_AY = r"[a-zçğıöşü]{3,9}"
+T_TXT = rf"(\d{{1,2}})\s+({_AY})\.?\s*(\d{{4}})"          # 30 eylül 2026
+T_NUM = r"(\d{1,2})[./](\d{1,2})[./](\d{4})"              # 30.09.2026 veya 30/09/2026
+ANY = rf"(?:{T_TXT}|{T_NUM})"                              # 6 grup: 3 metin + 3 sayı
+KOK = r"başvuru|teklif|çağrı"
+
+
+def _g(m, off=0):
+    """ANY kalıbının bulunduğu eşleşmeden (off. gruptan) tarih üretir."""
+    g = m.groups()[off:off + 6]
+    try:
+        if g[0] and g[1]:
+            ay = MONTHS.get(g[1])
+            return date(int(g[2]), ay, int(g[0])) if ay else None
+        if g[3]:
+            return date(int(g[5]), int(g[4]), int(g[3]))
+    except (ValueError, TypeError):
+        return None
+    return None
+
+
 def find_deadline(text, today=None):
     """Sayfa metninden SON BAŞVURU tarihini kuralla bulur. Bulamazsa None (uydurma yok).
-    Tanınan kalıplar:
-      1) "Son başvuru tarihi: 30 Eylül 2026"
-      2) "Başvurular 1 Eylül - 30 Kasım 2026 tarihleri arasında" (başvuru kelimesi yakında olan aralıklar)
-      3) "Başvurular 30 Eylül'de sona erecek"
+    Tanınan kalıplar (hepsinde 'başvuru' kelimesi tarihin yakınında olmalı):
+      1) "Son başvuru tarihi: 30 Eylül 2026 / 30.09.2026"
+      2) "3 Eylül 2026 son başvuru tarihli"                    (tarih önce, etiket sonra)
+      3) "Başvurular 1 Eylül - 30 Kasım 2026 / 01.09.2026-30.11.2026 tarihleri arasında"
+      4) "Başvurular 23/11/2026 tarihinden başlayarak 06/12/2026 saat 23.59'a kadar"
+      5) "Başvurular 30 Kasım 2026 tarihine kadar alınır"
+      6) "Başvurular 30 Eylül'de sona erecek" / "20 Kasım'a kadar" (yıl yoksa sayfa yılı veya bu yıl)
     Birden çok tarih varsa: bugünden sonraki en yakını, yoksa en son tarihi seçer."""
     today = today or date.today()
-    low = tr_lower(text)
+    low = tr_lower(text).replace("\xa0", " ")
 
-    # Yıl yazılmamışsa kullanılacak yıl: sayfadaki "güncelleme tarihi", yoksa bu yıl
     ref_year = today.year
     m = re.search(r"güncelleme tarihi:\s*(\d{1,2})\s+([a-zçğıöşü]{3,9})\.?\s+(\d{4})", low)
     if m:
@@ -84,7 +108,7 @@ def find_deadline(text, today=None):
 
     cands = []
 
-    def add(d, ay, y):
+    def add_text(d, ay, y):
         mo = MONTHS.get(ay)
         if not mo:
             return
@@ -93,19 +117,74 @@ def find_deadline(text, today=None):
         except ValueError:
             pass
 
-    # 1) Son başvuru tarihi: 30 Eylül 2026
-    for m in re.finditer(r"son\s+başvuru(?:\s+tarihi)?\s*[:：]?\s*(\d{1,2})\s+([a-zçğıöşü]{3,9})\.?\s*(\d{4})?", low):
-        add(m.group(1), m.group(2), m.group(3))
+    def once(m, n=80):
+        return low[max(0, m.start() - n): m.start()]
 
-    # 2) Aralık: "... 1 Eylül - 30 Kasım 2026" (bitiş tarihi yıllı olmalı, hemen öncesinde "başvuru" geçmeli)
-    for m in re.finditer(r"(\d{1,2})\s*(?:[a-zçğıöşü]{3,9})?\.?\s*(?:\d{4})?\s*[-–—]\s*(\d{1,2})\s+([a-zçğıöşü]{3,9})\.?\s+(\d{4})", low):
-        once = low[max(0, m.start() - 40): m.start()]  # aralıktan hemen önceki ~40 karakter
-        if re.search(r"başvuru\w*(?:\s+tarih\w*)?(?:\s+aralığı)?[\s:,]*$", once):
-            add(m.group(2), m.group(3), m.group(4))
+    # 1) Etiketten sonra tarih: "Son başvuru tarihi: 30 Eylül 2026", "Çağrı kapanış tarihi 11 Kasım 2026",
+    #    "Başvuru bitiş tarihi: 30.09.2026", "Son teslim tarihi ..."
+    ETIKET = (r"(?:son\s+başvuru(?:\s+tarihi)?|başvuru\s+(?:son|bitiş)\s+(?:tarihi|günü)|"
+              r"(?:çağrı\s+)?kapanış\s+tarihi|son\s+(?:teslim|katılım)\s+tarihi|son\s+tarih)")
+    for m in re.finditer(rf"{ETIKET}\s*[:：]?\s*(?:\([^)]{{0,30}}\)\s*)?(?:{T_TXT}|{T_NUM})", low):
+        d = _g(m)
+        if d:
+            cands.append(d)
+    for m in re.finditer(r"son\s+başvuru(?:\s+tarihi)?\s*[:：]?\s*(\d{1,2})\s+([a-zçğıöşü]{3,9})\.?(?!\s*\d{4})", low):
+        add_text(m.group(1), m.group(2), None)   # yılsız: "son başvuru 30 Eylül"
 
-    # 3) "Başvurular 30 Eylül'de sona erecek"
+    # 2) 3 Eylül 2026 son başvuru tarihli
+    for m in re.finditer(rf"{ANY}\s*(?:tarihli\s+|tarihine\s+)?(?:saat\s+[\d:.]+\s+)?son\s+başvuru", low):
+        d = _g(m)
+        if d:
+            cands.append(d)
+
+    # 3a) Metinli aralık: "1 Eylül - 30 Kasım 2026" (hemen öncesinde 'başvuru')
+    for m in re.finditer(rf"(\d{{1,2}})\s*(?:{_AY})?\.?\s*(?:\d{{4}})?\s*[-–—]\s*(\d{{1,2}})\s+({_AY})\.?\s*(\d{{4}})", low):
+        if re.search(rf"(?:{KOK})\w*(?:\s+\w+){{0,3}}[\s:,]*$", low[max(0, m.start() - 45): m.start()]):
+            add_text(m.group(2), m.group(3), m.group(4))
+    # 3b) Sayısal aralık: "23.11.2026-06.12.2026"  ('başvuru' hemen önce veya hemen sonra)
+    for m in re.finditer(rf"{T_NUM}\s*[-–—]\s*{T_NUM}", low):
+        onceki = low[max(0, m.start() - 45): m.start()]
+        sonraki = low[m.end(): m.end() + 14]
+        if re.search(rf"(?:{KOK})\w*(?:\s+\w+){{0,3}}[\s:,]*$", onceki) or re.match(r"\s*başvuru", sonraki):
+            try:
+                cands.append(date(int(m.group(6)), int(m.group(5)), int(m.group(4))))
+            except ValueError:
+                pass
+
+    # 4) "A tarihinden başlayarak / itibaren B tarihi (saat ..)'a kadar"
+    for m in re.finditer(rf"{ANY}\s*tarihinden\s+(?:itibaren|başlayarak)\s+{ANY}", low):
+        if re.search(KOK, once(m, 100)):
+            d = _g(m, 6)
+            if d:
+                cands.append(d)
+
+    # 5) "30 Kasım 2026 tarihine / tarihi saat 17:00'a kadar"
+    for m in re.finditer(rf"{ANY}\s*(?:tarihine|tarihi(?:ne)?)?\s*(?:saat\s+[\d:.]+\s*)?['’]?\w{{0,4}}\s+kadar", low):
+        if re.search(KOK, once(m, 90)):
+            d = _g(m)
+            if d:
+                cands.append(d)
+
+    # 6) Yıl yok: "30 Eylül'de sona erecek", "20 Kasım'a kadar"
     for m in re.finditer(r"(\d{1,2})\s+([a-zçğıöşü]{3,9})['’]?\w*\s+sona\s+erecek", low):
-        add(m.group(1), m.group(2), None)
+        add_text(m.group(1), m.group(2), None)
+    for m in re.finditer(r"(\d{1,2})\s+([a-zçğıöşü]{3,9})['’](?:a|e|ya|ye|na|ne)\s+kadar", low):
+        if re.search(KOK, once(m, 90)):
+            add_text(m.group(1), m.group(2), None)
+
+    # 7) Tablo biçimi: "02.10.2026 23:59 (uzatıldı 16.10.2026 23:59) ... Uzatma Son Başvuru Tarihi"
+    #    Saatli tarih, yakınında (önünde veya ilerisinde) 'başvuru' ifadesi varsa son başvuru tarihidir.
+    for m in re.finditer(rf"{ANY}\s*(?:saat\s*)?\d{{1,2}}[:.]\d{{2}}", low):
+        d = _g(m)
+        if not d:
+            continue
+        sonrasi = low[m.end(): m.end() + 220]
+        if re.search(r"son\s+başvuru|başvuru\s+(?:son|bitiş)", sonrasi) or re.search(KOK, once(m, 60)):
+            cands.append(d)
+    for m in re.finditer(rf"uzatıldı\s*:?\s*{ANY}", low):
+        d = _g(m)
+        if d:
+            cands.append(d)
 
     # Makul olmayan yılları ele (yönerge tarihi, çok eski/çok ileri)
     cands = [d for d in cands if today.year - 1 <= d.year <= today.year + 2]
@@ -445,6 +524,18 @@ def fetch_eu(cfg, limit=None):
 LISTE_ETIKET = ["duyuru", "haber", "çağrı", "ilan", "destek", "hibe", "program", "proje"]
 CAGRI_ANAHTAR = ["çağrı", "başvuru", "destek", "hibe", "program", "ilan", "teklif", "kredi",
                  "finansman", "proje", "fon", "teşvik", "eğitim", "hibe"]
+# Çağrı olmadığı kesin olan içerikler (kayıt toplanmaz): personel/sınav ilanları, sonuç ve sıralama listeleri
+ELENEN_KESIN = ["personel alım", "personel alımı", "sözlü sınav", "kpss", "kadro ilanı", "iş ilanı", "mülakat",
+                "sıralama kriteri puan", "puanları açıklan", "ön incelemesi tamamlan", "sonuç listesi",
+                "başarılı adaylar", "geçici sonuç", "kesin sonuç", "ihale ilanı", "ihale duyurusu"]
+
+
+def cagri_degil(baslik, metin=""):
+    """Başlık ve metnin başı, çağrı olmayan içerik (personel alımı, sonuç listesi vb.) gibi görünüyorsa True."""
+    low = tr_lower(baslik + " " + metin[:400])
+    return any(k in low for k in ELENEN_KESIN)
+
+
 CAGRI_HARIC = ["ihale", "fuar", "ziyaret", "tören", "taziye", "bayram", "sonuçları", "sonuçlar",
                "açıklandı", "imzalandı", "kutlu", "gerçekleştirildi", "toplantısı", "mezun",
                "ödül töreni", "başsağlığı", "anma"]
@@ -733,6 +824,11 @@ def main():
             except Exception as e:
                 print(f"   sayfa alınamadı: {e}")
                 continue
+        if it["source"] not in ("TÜBİTAK",) and not it["source"].startswith("AB") and cagri_degil(it["title"], text):
+            print("   elendi (çağrı değil: personel/sonuç ilanı)")
+            if r:
+                r[4] = (r[4] + " " if r[4] else "") + "~"      # elenen sayacı (raporda gösterilir)
+            continue
         it["raw_content"] = text
         it["content_hash"] = hashlib.sha1(text.encode("utf-8")).hexdigest()
         it["published_at"] = it["published_at"] or published
@@ -741,7 +837,7 @@ def main():
 
         # Son başvuru tarihi: önce kural (metinden), bulunamazsa aşağıda yapay zekâ önerisi
         if not it["deadline"]:
-            kural_tarih = find_deadline(text)
+            kural_tarih = find_deadline(it["title"] + "\n" + text)
             if kural_tarih:
                 it["deadline"] = kural_tarih.isoformat()
                 print(f"   son başvuru (kural): {kural_tarih.strftime('%d.%m.%Y')}")
@@ -795,7 +891,11 @@ def main():
     print("\n================ KAYNAK RAPORU ================")
     print(f"{'Kaynak':<34}{'Bulunan':>8}{'Alınan':>8}{'Tarihli':>8}  Not")
     for ad, bulunan, alinan, tarihli, hata in rapor:
+        elenen = hata.count("~")
+        hata = hata.replace("~", "").strip()
         durum = hata or ("0 kayıt: sayfa yapısı uymuyor olabilir" if bulunan == 0 else "")
+        if elenen:
+            durum = (durum + " " if durum else "") + f"({elenen} personel/sonuç ilanı elendi)"
         print(f"{ad[:33]:<34}{bulunan:>8}{alinan:>8}{tarihli:>8}  {durum}")
     if not out:
         print("\nHiçbir şey yazılmadı. Yukarıdaki kaynak raporuna bakın; gerekirse: python collector\\collect_calls.py --tani")
