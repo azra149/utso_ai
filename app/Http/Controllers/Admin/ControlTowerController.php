@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Evaluation;
+use App\Models\ExternalCall;
 use App\Models\FundingCall;
 use App\Models\Project;
 use App\Models\ProjectGate;
@@ -129,23 +130,46 @@ class ControlTowerController extends Controller
             ->limit(10)
             ->get();
 
-        // 5) Önümüzdeki 30 gün içinde kapanan çağrılar
-        $cagriKayitlari = FundingCall::whereNotNull('deadline')
+                // 5) Önümüzdeki 30 gün içinde kapanan çağrılar (havuzdakiler + Radar'dakiler)
+        $son = $bugun->copy()->addDays(30);
+
+        $havuz = FundingCall::whereNotNull('deadline')
             ->whereDate('deadline', '>=', $bugun)
-            ->whereDate('deadline', '<=', $bugun->copy()->addDays(30))
-            ->orderBy('deadline')
+            ->whereDate('deadline', '<=', $son)
             ->get();
 
-        $degerlendirilenler = Evaluation::whereIn('funding_call_id', $cagriKayitlari->pluck('id'))
+        $degerlendirilenler = Evaluation::whereIn('funding_call_id', $havuz->pluck('id'))
             ->pluck('funding_call_id')->all();
 
-        $cagrilar = $cagriKayitlari->map(fn ($c) => [
-            'baslik'        => $c->title,
-            'kurum'         => $c->institution,
-            'bitis'         => Carbon::parse($c->deadline)->format('d.m.Y'),
-            'kalan'         => $gun($c->deadline),
-            'degerlendirme' => in_array($c->id, $degerlendirilenler, true),
-        ]);
+        $radar = ExternalCall::whereNull('funding_call_id')
+            ->whereNotNull('deadline')
+            ->whereDate('deadline', '>=', $bugun)
+            ->whereDate('deadline', '<=', $son)
+            ->get();
+
+        $cagrilar = $havuz->map(fn ($c) => [
+                'baslik' => $c->title,
+                'kurum'  => $c->institution,
+                'tarih'  => Carbon::parse($c->deadline),
+                'durum'  => in_array($c->id, $degerlendirilenler, true) ? 'degerlendirildi' : 'havuzda',
+                'link'   => route('admin.funding_calls.index'),
+            ])
+            ->concat($radar->map(fn ($c) => [
+                'baslik' => $c->title,
+                'kurum'  => $c->source,
+                'tarih'  => Carbon::parse($c->deadline),
+                'durum'  => 'radar',
+                'link'   => $c->url,
+            ]))
+            ->sortBy('tarih')
+            ->values()
+            ->take(12)
+            ->map(function ($c) use ($gun) {
+                $c['bitis'] = $c['tarih']->format('d.m.Y');
+                $c['kalan'] = $gun($c['tarih']);
+
+                return $c;
+            });
 
         // 6) Süresi yaklaşan veya geçen projeler (bitişe 60 gün kala)
         $projeTakvimi = Project::whereNotNull('end_date')

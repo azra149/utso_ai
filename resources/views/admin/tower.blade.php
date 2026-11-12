@@ -78,17 +78,18 @@
             <div class="card-header"><h3 class="card-title">Önümüzdeki 30 günde kapanan çağrılar</h3></div>
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
-                    <thead><tr><th>Çağrı</th><th>Son başvuru</th><th>Değerlendirme</th></tr></thead>
-                    <tbody>
+                        <thead><tr><th>Çağrı</th><th>Son başvuru</th><th>Durum</th></tr></thead>                    <tbody>
                     @forelse($cagrilar as $c)
                         <tr>
                             <td>{{ \Illuminate\Support\Str::limit($c['baslik'], 45) }}<div class="text-muted small">{{ $c['kurum'] }}</div></td>
                             <td class="small">{{ $c['bitis'] }}<div>{!! $rozet($c['kalan']) !!}</div></td>
-                            <td>
-                                @if($c['degerlendirme'])
-                                    <span class="badge bg-green-lt">Yapıldı</span>
+                                                        <td>
+                                @if($c['durum'] === 'radar')
+                                    <a href="{{ $c['link'] }}" target="_blank" rel="noopener" class="badge bg-blue-lt">Radar’da · aç</a>
+                                @elseif($c['durum'] === 'degerlendirildi')
+                                    <span class="badge bg-green-lt">Değerlendirildi</span>
                                 @else
-                                    <span class="badge bg-orange-lt">Yok</span>
+                                    <span class="badge bg-orange-lt">Havuzda, değerlendirme yok</span>
                                 @endif
                             </td>
                         </tr>
