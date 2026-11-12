@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
 use App\Http\Controllers\Admin\ProjectGateController;           
+use App\Http\Controllers\Admin\ControlTowerController;
 use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\AnalysisTransferController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -55,6 +56,7 @@ Route::middleware('auth')->group(function () {
             ->name('admin.radar.transfer');
                     Route::get('matcher', [MatcherController::class, 'index'])->name('admin.matcher.index');
         Route::post('matcher', [MatcherController::class, 'match'])->middleware('throttle:10,1')->name('admin.matcher.match');
+                Route::get('tower', [ControlTowerController::class, 'index'])->name('admin.tower');
                 Route::post('evaluations/{evaluation}/ai-oneri', [EvaluationAiController::class, 'oner'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.evaluations.ai');

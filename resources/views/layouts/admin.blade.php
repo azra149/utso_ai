@@ -235,6 +235,15 @@
                                 <span class="nav-link-title">Çağrı Eşleştirici</span>
                             </a>
                         </li>
+                                                <!-- Control Tower -->
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.tower') ? 'active' : '' }}" href="{{ route('admin.tower') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4v5c0 5 -3.5 8 -8 9c-4.5 -1 -8 -4 -8 -9v-5z" /></svg>
+                                </span>
+                                <span class="nav-link-title">Control Tower</span>
+                            </a>
+                        </li>
                         <!-- Dashboard -->
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
