@@ -169,7 +169,7 @@ class ControlTowerController extends Controller
                 $c['kalan'] = $gun($c['tarih']);
 
                 return $c;
-            });
+            });     
 
         // 6) Süresi yaklaşan veya geçen projeler (bitişe 60 gün kala)
         $projeTakvimi = Project::whereNotNull('end_date')
