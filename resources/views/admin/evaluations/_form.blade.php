@@ -6,7 +6,8 @@
 <div class="row">
     <div class="col-md-6 mb-3">
         <label class="form-label required">Değerlendirilen Proje / Fikir Adı</label>
-        <input type="text" class="form-control" name="project_title" value="{{ $v('project_title') }}" required>
+        <input type="text" class="form-control" name="project_title" value="{{ $v('project_title') ?: ($ihtiyac->title ?? '') }}" required>
+        <input type="hidden" name="demand_id" value="{{ old('demand_id', $e->demand_id ?? ($ihtiyac->id ?? '')) }}">
     </div>
     <div class="col-md-3 mb-3">
         <label class="form-label">İlgili Fon / Çağrı</label>

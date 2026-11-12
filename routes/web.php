@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ProjectDesignController;
 use App\Http\Controllers\Admin\ProjectGateController;           
 use App\Http\Controllers\Admin\ControlTowerController;
 use App\Http\Controllers\Admin\PerformanceController;
+use App\Http\Controllers\Admin\DemandDecisionController;
 use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\AnalysisTransferController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -58,6 +59,10 @@ Route::middleware('auth')->group(function () {
                     Route::get('matcher', [MatcherController::class, 'index'])->name('admin.matcher.index');
         Route::post('matcher', [MatcherController::class, 'match'])->middleware('throttle:10,1')->name('admin.matcher.match');
                 Route::get('tower', [ControlTowerController::class, 'index'])->name('admin.tower');
+                        Route::get('demands/{demand}/karar', [DemandDecisionController::class, 'show'])->name('admin.demands.decision');
+        Route::post('demands/{demand}/karar', [DemandDecisionController::class, 'decide'])
+            ->middleware('role:super-admin|yonetici')
+            ->name('admin.demands.decide');
                         Route::get('performance', [PerformanceController::class, 'index'])->name('admin.performance');
         Route::post('performance/manuel', [PerformanceController::class, 'saveManual'])
             ->middleware('role:super-admin|yonetici|uzman')

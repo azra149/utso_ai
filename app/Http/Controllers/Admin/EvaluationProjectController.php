@@ -27,6 +27,9 @@ class EvaluationProjectController extends Controller
                 $satirlar[] = 'Son başvuru tarihi: ' . Carbon::parse($call->deadline)->format('d.m.Y');
             }
         }
+                if ($evaluation->demand) {
+            $satirlar[] = 'Kaynak ihtiyaç: ' . $evaluation->demand->title . ' (' . $evaluation->demand->source . ')';
+        }
         $satirlar[] = 'Ön değerlendirme puanı: ' . ($evaluation->score ?? '-') . '/100';
         if ($evaluation->notes) {
             $satirlar[] = 'Değerlendirme notları: ' . $evaluation->notes;

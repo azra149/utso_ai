@@ -41,6 +41,7 @@
                     <th>Öncelik</th>
                     <th>Potansiyel</th>
                     <th>Muhtemel Fon</th>
+                    <th>Gate 0</th>
                     <th class="w-1">İşlemler</th>
                 </tr>
             </thead>
@@ -81,9 +82,17 @@
                                 <span class="badge bg-red text-red-fg">{{ $puan }}</span>
                             @endif
                         </td>
-                        <td>{{ $demand->potential_funding_source ?: '-' }}</td>
+                                                <td>{{ $demand->potential_funding_source ?: '-' }}</td>
+                        <td>
+                            @php $durumRenk = ['Beklemede' => 'bg-secondary text-secondary-fg', 'Kabul' => 'bg-green text-green-fg', 'Ret' => 'bg-red text-red-fg', 'Revizyon' => 'bg-yellow text-yellow-fg'][$demand->status] ?? 'bg-secondary text-secondary-fg'; @endphp
+                            <span class="badge {{ $durumRenk }}">{{ $demand->status }}</span>
+                            @if(!is_null($demand->priority_score))
+                                <div class="small text-muted">Puan: {{ $demand->priority_score }}</div>
+                            @endif
+                        </td>
                         <td>
                             <div class="btn-list flex-nowrap">
+                                <a href="{{ route('admin.demands.decision', $demand->id) }}" class="btn btn-sm btn-outline-info">Gate 0</a>
                                 <a href="{{ route('admin.demands.edit', $demand->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <form action="{{ route('admin.demands.destroy', $demand->id) }}" method="POST" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
                                     @csrf
@@ -95,7 +104,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Henüz havuza kaydedilmiş bir ihtiyaç bulunmuyor.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Henüz havuza kaydedilmiş bir ihtiyaç bulunmuyor.</td>
                     </tr>
                 @endforelse
             </tbody>

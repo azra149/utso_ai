@@ -43,7 +43,11 @@ class DemandController extends Controller
 
     public function update(Request $request, Demand $demand)
     {
-        $demand->update($request->validate($this->rules()));
+                $veri = $request->validate($this->rules());
+        if ($demand->status === 'Revizyon') {
+            $veri['status'] = 'Beklemede';
+        }
+        $demand->update($veri);
 
         return redirect()->route('admin.demands.index')->with('success', 'İhtiyaç başarıyla güncellendi.');
     }

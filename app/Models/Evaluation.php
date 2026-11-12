@@ -35,7 +35,7 @@ class Evaluation extends Model
     public const APPROVALS = ['Onay Bekliyor', 'Onaylandı', 'Reddedildi'];
 
     protected $fillable = [
-        'funding_call_id', 'project_title', 'evaluator',
+        'funding_call_id', 'demand_id', 'project_title', 'evaluator',
         'criteria', 'score', 'decision', 'decision_reason', 'notes',
         'approval_status', 'approved_by',
     ];
@@ -43,7 +43,10 @@ class Evaluation extends Model
     protected $casts = [
         'criteria' => 'array',
     ];
-
+    public function demand()
+    {
+        return $this->belongsTo(Demand::class);
+    }
     public function fundingCall()
     {
         return $this->belongsTo(FundingCall::class);

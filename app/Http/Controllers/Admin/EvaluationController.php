@@ -16,6 +16,7 @@ class EvaluationController extends Controller
             'project_title'   => 'required|string|max:255',
             'evaluator'       => 'required|string|max:255',
             'funding_call_id' => 'nullable|exists:funding_calls,id',
+            'demand_id'       => 'nullable|exists:demands,id',
             'decision'        => ['required', Rule::in(Evaluation::DECISIONS)],
             'decision_reason' => 'required_if:decision,NO-GO|nullable|string',
             'notes'           => 'nullable|string',
@@ -57,7 +58,9 @@ class EvaluationController extends Controller
         $evaluations = Evaluation::with(['fundingCall', 'project'])->latest()->get();
         $calls = FundingCall::orderBy('title')->get();
 
-        return view('admin.evaluations.index', compact('evaluations', 'calls'));
+                $ihtiyac = request('ihtiyac') ? \App\Models\Demand::where('status', 'Kabul')->find(request('ihtiyac')) : null;
+
+        return view('admin.evaluations.index', compact('evaluations', 'calls', 'ihtiyac'));
     }
 
     public function store(Request $request)
