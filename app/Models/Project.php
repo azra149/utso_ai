@@ -38,7 +38,10 @@ class Project extends Model
     {
         return $this->hasMany(Task::class);
     }
-
+    public function budgetItems()
+    {
+        return $this->hasMany(BudgetItem::class);
+    }
     public function projectPartners()
     {
         return $this->hasMany(ProjectPartner::class);
