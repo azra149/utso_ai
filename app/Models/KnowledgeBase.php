@@ -12,5 +12,23 @@ class KnowledgeBase extends Model
         'author',
         'file_path',
         'description',
+        'project_id',
+        'task_id',
+        'folder',
+        'doc_date',
     ];
+
+    protected $casts = [
+        'doc_date' => 'date',
+    ];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function task()
+    {
+        return $this->belongsTo(Task::class);
+    }
 }

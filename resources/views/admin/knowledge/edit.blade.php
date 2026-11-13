@@ -27,6 +27,7 @@
                             <option value="Toplantı Notu" {{ $knowledge->category == 'Toplantı Notu' ? 'selected' : '' }}>Toplantı Notu</option>
                             <option value="Proje Şablonu" {{ $knowledge->category == 'Proje Şablonu' ? 'selected' : '' }}>Proje Şablonu</option>
                             <option value="Diğer" {{ $knowledge->category == 'Diğer' ? 'selected' : '' }}>Diğer</option>
+                            <option value="Proje Dosyası" {{ $knowledge->category == 'Proje Dosyası' ? 'selected' : '' }}>Proje Dosyası</option>                      
                         </select>
                     </div>
 

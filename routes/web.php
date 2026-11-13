@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EvaluationController;
 use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
+use App\Http\Controllers\Admin\ProjectFileController;
 use App\Http\Controllers\Admin\ProjectGateController;           
 use App\Http\Controllers\Admin\ControlTowerController;
 use App\Http\Controllers\Admin\PerformanceController;
@@ -100,6 +101,15 @@ Route::middleware('auth')->group(function () {
             ->whereIn('gate', ['kalite', 'kickoff', 'kapanis', 'kurumsal'])
             ->middleware('role:super-admin|yonetici')
             ->name('admin.projects.gate.decide');
+                    Route::get('projects/{project}/dosya', [ProjectFileController::class, 'index'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.projects.file');
+        Route::post('projects/{project}/dosya', [ProjectFileController::class, 'store'])
+            ->middleware(['role:super-admin|yonetici|uzman|mali-idari', 'throttle:20,1'])
+            ->name('admin.projects.file.store');
+        Route::delete('projects/{project}/dosya/{belge}', [ProjectFileController::class, 'destroy'])
+            ->middleware('role:super-admin|yonetici|uzman')
+            ->name('admin.projects.file.destroy');
                     Route::post('knowledge/{knowledge}/analiz', [DocumentAgentController::class, 'analyze'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.knowledge.analyze');

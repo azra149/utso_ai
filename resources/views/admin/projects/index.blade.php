@@ -113,6 +113,7 @@
                             <div class="btn-list flex-nowrap">
                                 <a href="{{ route('admin.projects.design', $project->id) }}" class="btn btn-sm btn-outline-secondary">Tasarım</a>
                                 <a href="{{ route('admin.projects.gates', $project->id) }}" class="btn btn-sm btn-outline-info">Kapılar</a>
+                                <a href="{{ route('admin.projects.file', $project->id) }}" class="btn btn-sm btn-outline-success">Dosya</a>
                                 <a href="{{ route('admin.projects.budget', $project->id) }}" class="btn btn-sm btn-outline-success">Bütçe</a>    
                                 <a href="{{ route('admin.projects.edit', $project->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <form action="{{ route('admin.projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Bu projeyi silmek istediğinize emin misiniz?');">
