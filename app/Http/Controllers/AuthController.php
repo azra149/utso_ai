@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             // Yönetici henüz rol vermediyse içeri alma
-                        if (! Auth::user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim'])) {
+                        if (! $request->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim'])) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();

@@ -20,7 +20,7 @@
     </div>
     <div class="col-md-3 mb-3">
         <label class="form-label required">Değerlendiren</label>
-        <input type="text" class="form-control" name="evaluator" value="{{ old('evaluator', $e->evaluator ?? auth()->user()->name) }}" required>
+        <input type="text" class="form-control" name="evaluator" value="{{ old('evaluator', $e->evaluator ?? request()->user()->name) }}" required>
     </div>
 </div>
 

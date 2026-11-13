@@ -35,7 +35,7 @@ class DemandDecisionController extends Controller
             'status'         => $data['karar'],
             'priority_score' => $data['priority_score'],
             'decision_note'  => $data['decision_note'] ?? null,
-            'decided_by'     => auth()->user()->name,
+            'decided_by'     => request()->user()->name,
             'decided_at'     => now(),
         ]);
 

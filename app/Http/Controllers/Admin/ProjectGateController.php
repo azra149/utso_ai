@@ -15,7 +15,7 @@ class ProjectGateController extends Controller
     private function duzenlenebilir(?ProjectGate $k): bool
     {
         return in_array($k?->status ?? 'Taslak', ['Taslak', 'Düzeltme Gerekli'], true)
-            && auth()->user()->hasAnyRole(self::YAZANLAR);
+            && request()->user()->hasAnyRole(self::YAZANLAR);
     }
 
     // Tamamlanan madde sayısı ve toplam
@@ -138,7 +138,7 @@ class ProjectGateController extends Controller
             $kayit->update([
                 'status'      => 'Onaylandı',
                 'note'        => $data['note'] ?? null,
-                'approved_by' => auth()->user()->name,
+                'approved_by' => request()->user()->name,
                 'approved_at' => now(),
             ]);
 

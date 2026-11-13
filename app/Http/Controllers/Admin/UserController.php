@@ -23,7 +23,7 @@ class UserController extends Controller
     {
         $roller = self::ROLE_LABELS;
 
-        if (! auth()->user()->hasRole('super-admin')) {
+        if (! request()->user()->hasRole('super-admin')) {
             unset($roller['super-admin']);
         }
 
@@ -66,7 +66,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        if ($user->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin')) {
+        if ($user->hasRole('super-admin') && ! request()->user()->hasRole('super-admin')) {
             abort(403);
         }
 
@@ -98,7 +98,7 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'Kendi hesabınızı silemezsiniz.']);
         }
 
-        if ($user->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin')) {
+        if ($user->hasRole('super-admin') && ! request()->user()->hasRole('super-admin')) {
             abort(403);
         }
 

@@ -39,7 +39,7 @@ class EvaluationProjectController extends Controller
             ['evaluation_id' => $evaluation->id],
             [
                 'title'           => $evaluation->project_title,
-                'manager'         => auth()->user()->name,
+                'manager'         => request()->user()->name,
                 'program'         => $call?->program ?: ($call?->institution ?: 'Belirtilmemiş'),
                 'budget'          => 0,
                 'currency'        => 'TRY',

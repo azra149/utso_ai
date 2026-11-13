@@ -377,16 +377,16 @@
                     @auth
                         <div class="nav-item dropdown">
                             <a href="#" class="nav-link d-flex align-items-center text-decoration-none dropdown-toggle px-2 py-1 utso-user" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <div class="utso-avatar me-2">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
+                                <div class="utso-avatar me-2">{{ strtoupper(substr(request()->user()->name ?? 'A', 0, 1)) }}</div>
                                 <div class="d-none d-md-block text-start me-1">
-                                    <div class="fw-semibold lh-1" style="font-size: 0.9rem;">{{ auth()->user()->name }}</div>
-                                    <small style="font-size: 0.74rem;">{{ auth()->user()->roleLabel() }}</small>
+                                    <div class="fw-semibold lh-1" style="font-size: 0.9rem;">{{ request()->user()->name }}</div>
+                                    <small style="font-size: 0.74rem;">{{ request()->user()->roleLabel() }}</small>
                                 </div>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end mt-2" aria-labelledby="userDropdown">
                                 <li class="px-3 py-2">
                                     <span class="d-block text-muted" style="font-size: 0.75rem;">Giriş yapılan hesap</span>
-                                    <span class="fw-semibold" style="font-size: 0.88rem;">{{ auth()->user()->email }}</span>
+                                    <span class="fw-semibold" style="font-size: 0.88rem;">{{ request()->user()->email }}</span>
                                 </li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                                                 <li>

@@ -46,7 +46,7 @@ class EvaluationController extends Controller
     {
         $data['score'] = Evaluation::calculate($data['criteria'])['score'];
 
-        if (! auth()->user()->hasAnyRole(['super-admin', 'yonetici'])) {
+        if (! request()->user()->hasAnyRole(['super-admin', 'yonetici'])) {
             unset($data['approval_status'], $data['approved_by']);
         }
 

@@ -35,7 +35,7 @@ class ProjectDesignController extends Controller
     private function duzenlenebilir(Project $p): bool
     {
         return in_array($p->design_status, ['Taslak', 'Düzeltme Gerekli'], true)
-            && auth()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman']);
+            && request()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman']);
     }
 
     // Gate 2 ön kontrolü (kural tabanlı)
@@ -148,7 +148,7 @@ class ProjectDesignController extends Controller
             $project->update([
                 'design_status'      => 'Onaylandı',
                 'design_note'        => $data['note'] ?? null,
-                'design_approved_by' => auth()->user()->name,
+                'design_approved_by' => request()->user()->name,
                 'design_approved_at' => now(),
             ]);
 

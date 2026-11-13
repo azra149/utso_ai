@@ -76,7 +76,7 @@
                 @foreach($users as $u)
                     @php
                         $mevcut = $u->roles->first()?->name;
-                        $kilitli = $u->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin');
+                        $kilitli = $u->hasRole('super-admin') && ! request()->user()->hasRole('super-admin');
                         $ben = $u->id === auth()->id();
                     @endphp
                     <tr>

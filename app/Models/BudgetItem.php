@@ -41,7 +41,10 @@ class BudgetItem extends Model
     {
         return $this->belongsTo(Task::class);
     }
-
+    public function payments()
+    {
+        return $this->hasMany(BudgetPayment::class);
+    }
     public function projectPartner()
     {
         return $this->belongsTo(ProjectPartner::class);
