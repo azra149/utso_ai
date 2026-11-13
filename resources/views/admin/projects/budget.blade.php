@@ -110,7 +110,15 @@
 </div>
 
 <div class="card mb-3">
-    <div class="card-header"><h3 class="card-title">Faaliyet ve bütçe uyumu</h3></div>
+        <div class="card-header d-flex justify-content-between">
+        <h3 class="card-title">Faaliyet ve bütçe uyumu</h3>
+        @hasanyrole('super-admin|yonetici|uzman|mali-idari')
+            <form action="{{ route('admin.projects.budget.sync', $project->id) }}" method="POST" onsubmit="return confirm('Kalemlere bağlı faaliyetlerin planlanan bütçesi, uygun maliyet kalemlerinin toplamıyla değiştirilsin mi?');">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-primary">Faaliyet tutarlarını kalemlerden güncelle</button>
+            </form>
+        @endhasanyrole
+    </div>
     <div class="table-responsive"><table class="table table-vcenter card-table">
         <thead><tr><th>Faaliyet</th><th class="text-end">Faaliyet sayfasındaki bütçe</th><th class="text-end">Bütçe kalemlerinden</th><th class="text-end">Kalem sayısı</th><th></th></tr></thead>
         <tbody>
@@ -140,7 +148,7 @@
 <div class="card mb-3">
     <div class="card-header"><h3 class="card-title">Bütçe kalemleri</h3></div>
     <div class="table-responsive"><table class="table table-vcenter card-table">
-        <thead><tr><th>Kategori</th><th>Gider</th><th>Faaliyet</th><th>Kurum</th><th class="text-end">Miktar × birim maliyet</th><th class="text-end">Toplam</th><th>Kaynak</th><th></th></tr></thead>
+                <thead><tr><th>Kategori</th><th>Gider</th><th>Faaliyet</th><th>Kurum</th><th class="text-end">Miktar × birim maliyet</th><th class="text-end">Toplam</th><th class="text-end">Ödenen</th><th>Kaynak</th><th></th></tr></thead>
         <tbody>
         @forelse($items as $i)
             <tr class="{{ $i->eligible ? '' : 'table-secondary' }}">
@@ -152,7 +160,8 @@
                 <td class="small">{{ $i->task ? \Illuminate\Support\Str::limit($i->task->title, 30) : '—' }}</td>
                 <td class="small">{{ $i->projectPartner ? ($i->projectPartner->partner->name ?? 'Ortak') : 'TSO' }}</td>
                 <td class="text-end small">{{ rtrim(rtrim(number_format((float) $i->quantity, 2, ',', '.'), '0'), ',') }} {{ $i->unit }} × {{ $p($i->unit_cost) }}</td>
-                <td class="text-end"><strong>{{ $p($i->total_cost) }}</strong></td>
+                                <td class="text-end"><strong>{{ $p($i->total_cost) }}</strong></td>
+                <td class="text-end small">{{ $p($i->payments->where('status', 'Ödendi')->sum('amount')) }}</td>
                 <td class="small">{{ $i->funding_source }}</td>
                 <td class="text-end">
                     @hasanyrole('super-admin|yonetici|uzman|mali-idari')
@@ -168,7 +177,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="8" class="text-muted">Henüz bütçe kalemi eklenmemiş.</td></tr>
+            <tr><td colspan="9" class="text-muted">Henüz bütçe kalemi eklenmemiş.</td></tr>
         @endforelse
         </tbody>
     </table></div>

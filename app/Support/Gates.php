@@ -138,7 +138,12 @@ class Gates
         $say = fn ($n) => number_format((float) $n, 0, ',', '.');
         $alanDurumu = fn ($alan, $ad) => $ad . ($dolu($alan) ? ' alanı dolu.' : ' alanı boş.');
         $riskSayisi = Risk::where('project_id', $p->id)->where('kind', 'Risk')->count();
-
+        $kalemler = \App\Models\BudgetItem::where('project_id', $p->id)->get();
+        $odenen = (float) \App\Models\BudgetPayment::where('project_id', $p->id)->where('status', 'Ödendi')->sum('amount');
+        $odemeliKalem = \App\Models\BudgetPayment::where('project_id', $p->id)->pluck('budget_item_id')->unique()->count();
+        $belgeler = \App\Models\KnowledgeBase::where('project_id', $p->id)->get();
+        $klasorde = fn ($kod) => $belgeler->where('folder', $kod)->count();
+        $doluKlasor = $belgeler->pluck('folder')->filter()->unique()->count();
         if ($gate === 'kalite') {
             $tasarimDolu = collect(array_keys(ProjectDesignController::ZORUNLU))->filter(fn ($a) => $dolu($a))->count();
             $faaliyetButce = (float) $gorevler->sum('planned_budget');
@@ -161,7 +166,11 @@ class Gates
                 'k6'  => 'Faaliyet bütçeleri toplamı: ' . $say($faaliyetButce) . ' / Proje bütçesi: ' . $say($p->budget),
                 'k7'  => $alanDurumu('indicators', 'Göstergeler'),
                 'k8'  => $ortaklar->count() . ' ortak bağlı; rolü veya iş paketi yazılmamış ortak: ' . $rolsuz,
-                'k9'  => 'Bütçesi girilmemiş faaliyet sayısı: ' . $butcesiz,
+                                'k9'  => 'Bütçe kalemleri toplamı: ' . $say($kalemler->sum('total_cost')) . ' / Proje bütçesi: ' . $say($p->budget)
+                    . '; uygun olmayan kalem: ' . $kalemler->where('eligible', false)->count()
+                    . '; çifte finansman notlu kalem: ' . $kalemler->filter(fn ($i) => filled($i->other_funding))->count()
+                    . '; bütçesi girilmemiş faaliyet: ' . $butcesiz,
+                'k14' => 'Proje dosyasında ' . $belgeler->count() . ' belge var; dolu klasör: ' . $doluKlasor . '/15 (01 Başvuru: ' . $klasorde('01') . ' belge).',
                 'k10' => $riskSayisi . ' risk kaydı var.',
                 'k11' => $alanDurumu('sustainability_plan', 'Sürdürülebilirlik'),
                 'k12' => $alanDurumu('visibility_plan', 'Görünürlük'),
@@ -180,7 +189,8 @@ class Gates
                 'ko6'  => 'Başlangıç ve bitiş tarihi olan faaliyet: ' . $tarihli . '/' . $toplam,
                 'ko7'  => 'Sorumlusu atanmış faaliyet: ' . $atanmis . '/' . $toplam,
                 'ko8'  => $ortaklar->count() . ' ortak; teyit edilen: ' . $ortaklar->where('status', 'Teyit edildi')->count(),
-                'ko9'  => 'Proje bütçesi: ' . $say($p->budget) . ' ' . $p->currency,
+                    'ko9'  => 'Proje bütçesi: ' . $say($p->budget) . ' ' . $p->currency . '; ' . $kalemler->count() . ' bütçe kalemi tanımlı.',
+                'ko14' => 'Proje dosyasında ' . $belgeler->count() . ' belge var; dolu klasör: ' . $doluKlasor . '/15.',
                 'ko11' => $riskSayisi . ' risk kaydı var.',
                 'ko12' => $alanDurumu('visibility_plan', 'Görünürlük planı'),
             ];
@@ -199,6 +209,11 @@ class Gates
                 'kp1'  => 'Tamamlanan faaliyet: ' . $tamam . '/' . $toplam,
                 'kp2'  => 'Çıktısı olan ' . $ciktili->count() . ' faaliyetten teslim edilen veya onaylanan: ' . $teslim,
                 'kp3'  => 'Göstergesi olan ' . $gostergeli->count() . ' faaliyetten hedefe ulaşan: ' . $hedefte,
+                'kp5'  => 'Ödenen toplam: ' . $say($odenen) . ' / bütçe kalemleri toplamı: ' . $say($kalemler->sum('total_cost')) . '; Raporlar klasöründe ' . $klasorde('13') . ' belge.',
+                'kp7'  => 'Fatura veya ödeme kaydı girilmiş kalem: ' . $odemeliKalem . '/' . $kalemler->count() . '; Satın Alma klasöründe ' . $klasorde('06') . ' belge.',
+                'kp8'  => 'Görünürlük klasöründe ' . $klasorde('11') . ' belge.',
+                'kp9'  => 'Denetim klasöründe ' . $klasorde('14') . ' belge.',
+                'kp10' => 'Proje dosyasında ' . $belgeler->count() . ' belge var; dolu klasör: ' . $doluKlasor . '/15.',
                 'kp6'  => $ortaklar->count() . ' ortaktan belgeleri tamam olan: ' . $ortaklar->where('documents_status', 'Tamam')->count(),
                 'kp11' => $alanDurumu('sustainability_plan', 'Sürdürülebilirlik planı'),
                 'kp12' => $dersler ? 'Gate 7 sayfasında öğrenilen dersler yazılmış.' : 'Gate 7 sayfasında öğrenilen dersler henüz yazılmamış.',

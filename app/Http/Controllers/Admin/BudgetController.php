@@ -9,6 +9,8 @@ use App\Models\ProjectPartner;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\BudgetPayment;
+use App\Support\BudgetSync;
 
 /**
  * Detaylı bütçe yönetimi: Faaliyet → Gider → Gerekçe → Miktar → Birim maliyet → Toplam → Finansman kaynağı
@@ -160,10 +162,67 @@ class BudgetController extends Controller
 
         return $k;
     }
-
-    public function index(Project $project)
+    // Fatura ve ödeme kayıtlarına dayalı kontroller
+    private function odemeKontrolleri(Project $project, $items): array
     {
-        $items = BudgetItem::with(['task', 'projectPartner.partner'])
+        $k = [];
+        $odemeler = BudgetPayment::where('project_id', $project->id)->get();
+        if ($odemeler->isEmpty()) {
+            return $k;
+        }
+
+        $sembol = Project::CURRENCIES[$project->currency] ?? $project->currency;
+        $odenen = (float) $odemeler->where('status', 'Ödendi')->sum('amount');
+        $toplam = (float) $items->sum('total_cost');
+        $k[] = ['bilgi', 'Ödemeler', 'Ödenen toplam ' . $this->para($odenen) . ' ' . $sembol
+            . ($toplam > 0 ? ' (kalemler toplamının %' . round($odenen / $toplam * 100) . '’i).' : '.')];
+
+        foreach ($items as $i) {
+            $o = (float) $odemeler->where('budget_item_id', $i->id)->sum('amount');
+            if ($o > (float) $i->total_cost + 0.01) {
+                $k[] = ['uyari', 'Aşırı harcama', '“' . $i->description . '” kaleminde ödemeler (' . $this->para($o) . ') kalem tutarını (' . $this->para($i->total_cost) . ') aşıyor.'];
+            }
+            if (! $i->eligible && $o > 0) {
+                $k[] = ['uyari', 'Uygun olmayan maliyet', '“' . $i->description . '” kalemi uygun değil işaretli ama ' . $this->para($o) . ' ödeme kaydı var.'];
+            }
+        }
+
+        // Çifte finansman: aynı satıcı ve fatura numarası birden fazla kayıtta
+        $gruplar = BudgetPayment::whereNotNull('invoice_no')->get()
+            ->filter(fn ($o) => BudgetSync::anahtar($o))
+            ->groupBy(fn ($o) => BudgetSync::anahtar($o))
+            ->filter(fn ($g) => $g->count() > 1 && $g->contains('project_id', $project->id));
+
+        foreach ($gruplar as $g) {
+            $ilk = $g->first();
+            $coklu = $g->pluck('project_id')->unique()->count() > 1;
+            $k[] = ['uyari', 'Çifte finansman', '“' . $ilk->vendor . '” faturası ' . $ilk->invoice_no . ' ' . $g->count()
+                . ' ödeme kaydında kullanılmış' . ($coklu ? ' (birden fazla projede)' : '') . '. Aynı fatura iki kaynağa yansıtılmamalıdır.'];
+        }
+
+        return $k;
+    }
+
+    // Faaliyetlerin planlanan bütçesini bütçe kalemlerinden (uygun maliyetler) günceller
+    public function senkronla(Project $project)
+    {
+        $say = 0;
+        $gruplar = BudgetItem::where('project_id', $project->id)->whereNotNull('task_id')
+            ->where('eligible', true)->get()->groupBy('task_id');
+
+        foreach ($gruplar as $gorevId => $kalemler) {
+            Task::where('id', $gorevId)->where('project_id', $project->id)
+                ->update(['planned_budget' => $kalemler->sum('total_cost')]);
+            $say++;
+        }
+
+        return redirect()->route('admin.projects.budget', $project->id)
+            ->with('success', $say . ' faaliyetin planlanan bütçesi bütçe kalemlerinden güncellendi.');
+    }
+    public function index(Project $project)
+
+    {
+        $items = BudgetItem::with(['task', 'projectPartner.partner', 'payments'])
             ->where('project_id', $project->id)->orderBy('category')->orderBy('id')->get();
         $tasks = $project->tasks()->orderBy('title')->get();
         $ortaklar = ProjectPartner::with('partner')->where('project_id', $project->id)->get();
@@ -203,7 +262,7 @@ class BudgetController extends Controller
             'ortakSatirlari'    => $ortakSatirlari,
             'tsoToplam'         => $tsoToplam,
             'faaliyetSatirlari' => $faaliyetSatirlari,
-            'kontroller'        => $this->kontroller($project, $items, $tasks, $ortaklar),
+            'kontroller'        => array_merge($this->kontroller($project, $items, $tasks, $ortaklar), $this->odemeKontrolleri($project, $items)),
             'sembol'            => Project::CURRENCIES[$project->currency] ?? $project->currency,
         ]);
     }
@@ -250,8 +309,11 @@ class BudgetController extends Controller
         if ($data['eligible']) {
             $data['ineligible_reason'] = null;
         }
-
+        $eskiGorev = $item->task_id;
         $item->update($data);
+        BudgetSync::gorev($eskiGorev);
+        BudgetSync::gorev($item->task_id);
+
 
         return redirect()->route('admin.projects.budget', $item->project_id)->with('success', 'Bütçe kalemi güncellendi.');
     }
@@ -259,7 +321,9 @@ class BudgetController extends Controller
     public function destroy(BudgetItem $item)
     {
         $projeId = $item->project_id;
+        $gorevId = $item->task_id;       
         $item->delete();
+        BudgetSync::gorev($gorevId);
 
         return redirect()->route('admin.projects.budget', $projeId)->with('success', 'Bütçe kalemi silindi.');
     }

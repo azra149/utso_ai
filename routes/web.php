@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ControlTowerController;
 use App\Http\Controllers\Admin\PerformanceController;
 use App\Http\Controllers\Admin\DemandDecisionController;
 use App\Http\Controllers\Admin\BudgetController;
+use App\Http\Controllers\Admin\BudgetPaymentController;
 use App\Http\Controllers\Admin\DocumentAgentController;
 use App\Http\Controllers\Admin\AnalysisTransferController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -71,6 +72,9 @@ Route::middleware('auth')->group(function () {
             Route::get('butce-kalemleri/{item}/duzenle', [BudgetController::class, 'edit'])->name('admin.budget.edit');
             Route::put('butce-kalemleri/{item}', [BudgetController::class, 'update'])->name('admin.budget.update');
             Route::delete('butce-kalemleri/{item}', [BudgetController::class, 'destroy'])->name('admin.budget.destroy');
+                        Route::post('projects/{project}/butce/senkronla', [BudgetController::class, 'senkronla'])->name('admin.projects.budget.sync');
+            Route::post('butce-kalemleri/{item}/odemeler', [BudgetPaymentController::class, 'store'])->name('admin.budget.payment.store');
+            Route::delete('butce-odemeleri/{payment}', [BudgetPaymentController::class, 'destroy'])->name('admin.budget.payment.destroy');
         });            
                         Route::get('performance', [PerformanceController::class, 'index'])->name('admin.performance');
         Route::post('performance/manuel', [PerformanceController::class, 'saveManual'])
