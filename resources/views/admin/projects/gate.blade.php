@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', $t['baslik'] . ' - UTSO')
-@section('header', 'Gate ' . $t['no'] . ': ' . $t['baslik'])
+@section('header', 'Kapı ' . $t['no'] . ': ' . $t['baslik'])
 
 @section('content')
 @php
@@ -97,7 +97,7 @@
 @hasanyrole('super-admin|yonetici')
     @if($kayit && in_array($kayit->status, ['Onay Bekliyor', 'Onaylandı'], true))
         <div class="card mb-3">
-            <div class="card-header"><h3 class="card-title">Yönetim kararı (Gate {{ $t['no'] }})</h3></div>
+            <div class="card-header"><h3 class="card-title">Yönetim kararı (Kapı {{ $t['no'] }})</h3></div>
             <form method="POST" action="{{ route('admin.projects.gate.decide', [$project->id, $gate]) }}">
                 @csrf
                 <div class="card-body">

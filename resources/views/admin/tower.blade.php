@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Control Tower - UTSO')
-@section('header', 'Control Tower: Proje Departmanı Kontrol Paneli')
+@section('title', 'Yönetim Kontrol Merkezi - UTSO')
+@section('header', 'Yönetim Kontrol Merkezi: Proje Departmanı Takip Paneli')
 
 @section('content')
 @php

@@ -241,7 +241,7 @@
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4v5c0 5 -3.5 8 -8 9c-4.5 -1 -8 -4 -8 -9v-5z" /></svg>
                                 </span>
-                                <span class="nav-link-title">Control Tower</span>
+                                <span class="nav-link-title">Yönetim Kontrol Merkezi</span>
                             </a>
                         </li>
                                                 <!-- Performans Göstergeleri -->
@@ -259,7 +259,7 @@
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
                                 </span>
-                                <span class="nav-link-title">Genel Bakış (Dashboard)</span>
+                                <span class="nav-link-title">Genel Bakış</span>
                             </a>
                         </li>
 
@@ -291,7 +291,7 @@
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 14l2 2l4 -4" /></svg>
                                 </span>
-                                <span class="nav-link-title">Ön Değerlendirme (Go/No-Go)</span>
+                                <span class="nav-link-title">Ön Değerlendirme (GO / NO-GO)</span>
                             </a>
                         </li>
 
@@ -301,7 +301,7 @@
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" /></svg>
                                 </span>
-                                <span class="nav-link-title">Proje Portföyü (Pipeline)</span>
+                                <span class="nav-link-title">Proje Portföyü</span>
                             </a>
                         </li>
 
@@ -451,7 +451,7 @@
             <div class="page-header d-print-none">
                 <div class="container-xl">
                     <h2 class="page-title">
-                        @yield('header', 'Dashboard')
+                        @yield('header', 'Genel Bakış')
                     </h2>
                 </div>
             </div>

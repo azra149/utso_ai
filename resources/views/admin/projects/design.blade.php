@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Proje Tasarımı - UTSO')
-@section('header', 'Proje Tasarımı (Gate 2)')
+@section('header', 'Proje Tasarımı (Kapı 2)')
 
 @section('content')
 @php
@@ -58,7 +58,7 @@
 </div>
 
 <div class="card mb-3">
-    <div class="card-header"><h3 class="card-title">Gate 2 ön kontrolü</h3></div>
+    <div class="card-header"><h3 class="card-title">Kapı 2 ön kontrolü</h3></div>
     <div class="list-group list-group-flush">
         @foreach($kontroller as $k)
             <div class="list-group-item d-flex justify-content-between align-items-center">
@@ -116,7 +116,7 @@
 @hasanyrole('super-admin|yonetici')
     @if(in_array($project->design_status, ['Onay Bekliyor', 'Onaylandı'], true))
         <div class="card mb-3">
-            <div class="card-header"><h3 class="card-title">Yönetim kararı (Gate 2)</h3></div>
+            <div class="card-header"><h3 class="card-title">Yönetim kararı (Kapı 2)</h3></div>
             <form method="POST" action="{{ route('admin.projects.design.decide', $project->id) }}">
                 @csrf
                 <div class="card-body">

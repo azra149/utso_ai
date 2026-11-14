@@ -72,13 +72,13 @@
         </table>
     </div>
     <div class="card-footer text-muted small">
-        Başarı = gerçekleşen / hedef (en fazla 1). Olumlu kapatma oranı: tamamlanan projeler içinde kapanış kapısı (Gate 6) onaylı olanların oranı.
+        Başarı = gerçekleşen / hedef (en fazla 1). Olumlu kapatma oranı: tamamlanan projeler içinde kapanış kapısı (Kapı 6) onaylı olanların oranı.
     </div>
 </div>
 
-{{-- Gate 5 --}}
+{{-- Kapı 5 --}}
 <div class="card mb-3">
-    <div class="card-header"><h3 class="card-title">Gate 5: Dönemsel performans (Kabul, Sözleşme ve Uygulamadaki projeler)</h3></div>
+    <div class="card-header"><h3 class="card-title">Kapı 5: Dönemsel performans (Kabul, Sözleşme ve Uygulamadaki projeler)</h3></div>
     <div class="table-responsive">
         <table class="table table-vcenter card-table">
             <thead><tr><th>Proje</th><th>Aşama</th><th>Zaman</th><th>Bütçe</th><th>Gösterge</th><th>Genel</th></tr></thead>

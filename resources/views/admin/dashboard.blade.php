@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Ana Dashboard - UTSO Proje Yönetim Sistemi')
+@section('title', 'Genel Bakış - UTSO Proje Yönetim Sistemi')
 @section('header', 'UTSO Proje ve Talep Yönetim Kontrol Merkezi')
 
 @section('content')

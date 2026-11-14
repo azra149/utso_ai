@@ -17,11 +17,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
- * Belgedeki 16 performans göstergesi, Stratejik Plan Hedef 5.1 ve Gate 5 (dönemsel performans).
+ * Belgedeki 16 performans göstergesi, Stratejik Plan Hedef 5.1 ve Kapı 5 (dönemsel performans).
  */
 class PerformanceController extends Controller
 {
-    private const BASVURU = ['Başvuruldu', 'Değerlendirmede', 'Revizyon/Clarification', 'Kabul', 'Red', 'Sözleşme', 'Uygulama', 'Tamamlandı'];
+    private const BASVURU = ['Başvuruldu', 'Değerlendirmede', 'Revizyon / Açıklama Talebi', 'Kabul', 'Red', 'Sözleşme', 'Uygulama', 'Tamamlandı'];
     private const KABUL = ['Kabul', 'Sözleşme', 'Uygulama', 'Tamamlandı'];
     private const AKTIF = ['Kabul', 'Sözleşme', 'Uygulama'];
 
@@ -106,7 +106,7 @@ class PerformanceController extends Controller
 
         $gostergeler = [
             [1, 'Tespit edilen fon fırsatı sayısı', $fırsat, 'Radar kayıtları ve havuza elle eklenen çağrılar'],
-            [2, 'Değerlendirilen çağrı sayısı', Evaluation::whereYear('created_at', $yil)->count(), 'Ön değerlendirme (Gate 1) kayıtları'],
+            [2, 'Değerlendirilen çağrı sayısı', Evaluation::whereYear('created_at', $yil)->count(), 'Ön değerlendirme (Kapı 1) kayıtları'],
             [3, 'Oluşturulan proje fikri sayısı', Demand::whereYear('created_at', $yil)->count(), 'İhtiyaç ve talep havuzu'],
             [4, 'Başvuru yapılan proje sayısı', $basvuru->count(), 'Başvuruldu ve sonrası aşamadaki projeler'],
             [5, 'Kabul edilen proje sayısı', $kabul->count(), 'Kabul, Sözleşme, Uygulama, Tamamlandı'],
@@ -115,7 +115,7 @@ class PerformanceController extends Controller
             [8, 'Aktif proje bütçesi', $this->paraMetni($aktifButce), 'Kabul, Sözleşme ve Uygulamadaki projeler (tüm yıllar)'],
             [9, self::MANUEL['uye'], $elle('uye'), 'Elle giriş'],
             [10, self::MANUEL['firma'], $elle('firma'), 'Elle giriş'],
-            [11, self::MANUEL['yeni_hizmet'], $elle('yeni_hizmet'), 'Elle giriş (Gate 7 çıktılarına bakılabilir)'],
+            [11, self::MANUEL['yeni_hizmet'], $elle('yeni_hizmet'), 'Elle giriş (Kapı 7 çıktılarına bakılabilir)'],
             [12, 'Uluslararası partner sayısı', $uluslararasi, 'Projelere bağlı, ülkesi Türkiye dışı ortaklar'],
             [13, 'Faaliyetlerin zamanında gerçekleşme oranı', is_null($zamaninda) ? '—' : '%' . $zamaninda, 'Vadesi gelen faaliyetlerden tamamlananlar'],
             [14, 'Bütçe gerçekleşme oranı', $butceMetni ?: '—', 'Harcanan / planlanan (faaliyet bütçeleri)'],
@@ -142,7 +142,7 @@ class PerformanceController extends Controller
         ]);
         $hedef51Toplam = collect($hedef51)->sum('agirlikli');
 
-        // Gate 5: dönemsel performans
+        // Kapı 5: dönemsel performans
         $donemsel = Project::whereIn('stage', self::AKTIF)->with('tasks')->orderBy('title')->get()->map(function ($p) use ($bugun) {
             $vade = $p->tasks->filter(fn ($g) => $g->due_date && Carbon::parse($g->due_date)->lte($bugun));
             $zaman = $this->yuzde($vade->where('status', 'Tamamlandı')->count(), $vade->count());

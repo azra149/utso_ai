@@ -64,7 +64,7 @@
 <h4 class="mt-2 mb-3">Çıktı ve Gösterge</h4>
 <div class="row">
     <div class="col-md-6 mb-3">
-        <label class="form-label">Çıktı (Deliverable)</label>
+        <label class="form-label">Çıktı (Teslim edilecek ürün)</label>
         <input type="text" class="form-control" name="deliverable" value="{{ $v('deliverable') }}" placeholder="Örn: Eğitim raporu, 3 günlük çalıştay">
     </div>
     <div class="col-md-3 mb-3">

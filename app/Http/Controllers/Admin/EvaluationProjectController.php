@@ -8,7 +8,7 @@ use App\Models\Project;
 use Illuminate\Support\Carbon;
 
 /**
- * Gate 1 sonrası: yönetim onayı almış GO kararından proje kaydı oluşturur.
+ * Kapı 1 sonrası: yönetim onayı almış GO kararından proje kaydı oluşturur.
  */
 class EvaluationProjectController extends Controller
 {

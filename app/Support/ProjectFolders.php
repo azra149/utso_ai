@@ -18,7 +18,7 @@ class ProjectFolders
         '07' => ['ad' => 'Finans',                 'ornek' => 'ödeme ve harcama belgeleri, mali tablolar'],
         '08' => ['ad' => 'Toplantılar',            'ornek' => 'toplantı tutanakları, katılım listeleri'],
         '09' => ['ad' => 'Eğitimler / Etkinlikler', 'ornek' => 'program, katılımcı listeleri, eğitim materyalleri'],
-        '10' => ['ad' => 'Deliverables',           'ornek' => 'proje çıktıları (rapor, kılavuz, yazılım vb.)'],
+        '10' => ['ad' => 'Proje Çıktıları',           'ornek' => 'proje çıktıları (rapor, kılavuz, yazılım vb.)'],
         '11' => ['ad' => 'Görünürlük',             'ornek' => 'afiş, basın haberi, sosyal medya kanıtları'],
         '12' => ['ad' => 'Yazışmalar',             'ornek' => 'resmî yazışmalar, e-postalar'],
         '13' => ['ad' => 'Raporlar',               'ornek' => 'teknik, mali ve yönetim raporları'],

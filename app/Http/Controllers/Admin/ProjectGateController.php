@@ -142,7 +142,7 @@ class ProjectGateController extends Controller
                 'approved_at' => now(),
             ]);
 
-            $mesaj = $t['onay'] . ' (Gate ' . $t['no'] . ').';
+            $mesaj = $t['onay'] . ' (Kapı ' . $t['no'] . ').';
 
             if ($gate === 'kickoff' && in_array($project->stage, ['Kabul', 'Sözleşme'], true)) {
                 $project->update(['stage' => 'Uygulama']);

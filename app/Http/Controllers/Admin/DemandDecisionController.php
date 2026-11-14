@@ -8,7 +8,7 @@ use App\Models\Evaluation;
 use Illuminate\Http\Request;
 
 /**
- * Gate 0: İhtiyaç Kabulü (kabul / ret / revizyon kararı ve öncelik puanı)
+ * Kapı 0: İhtiyaç Kabulü (kabul / ret / revizyon kararı ve öncelik puanı)
  */
 class DemandDecisionController extends Controller
 {
@@ -40,7 +40,7 @@ class DemandDecisionController extends Controller
         ]);
 
         $mesajlar = [
-            'Kabul'    => 'İhtiyaç kabul edildi (Gate 0). Şimdi ön değerlendirmeye aktarabilirsiniz.',
+            'Kabul'    => 'İhtiyaç kabul edildi (Kapı 0). Şimdi ön değerlendirmeye aktarabilirsiniz.',
             'Ret'      => 'İhtiyaç reddedildi.',
             'Revizyon' => 'İhtiyaç revizyon için geri gönderildi. Düzenlenince tekrar karar bekleyecek.',
         ];

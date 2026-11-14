@@ -29,7 +29,7 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
-                    <h4>Gate 2: Proje Tasarım Onayı</h4>
+                    <h4>Kapı 2: Proje Tasarım Onayı</h4>
                     <span class="badge {{ $renkler[$project->design_status] ?? 'bg-secondary text-secondary-fg' }}">{{ $project->design_status }}</span>
                 </div>
                 <p class="text-muted small mb-3">Projenin kapsamı, ortakları ve bütçesi uygun mu?</p>
@@ -43,7 +43,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
-                        <h4>Gate {{ $k['tanim']['no'] }}: {{ $k['tanim']['baslik'] }}</h4>
+                        <h4>Kapı {{ $k['tanim']['no'] }}: {{ $k['tanim']['baslik'] }}</h4>
                         <span class="badge {{ $renkler[$k['durum']] ?? 'bg-secondary text-secondary-fg' }}">{{ $k['durum'] }}</span>
                     </div>
                     <p class="text-muted small mb-2">{{ $k['tanim']['soru'] }}</p>

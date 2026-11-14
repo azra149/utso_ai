@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Gate 0: İhtiyaç Kabulü - UTSO')
-@section('header', 'Gate 0: İhtiyaç Kabulü')
+@section('title', 'Kapı 0: İhtiyaç Kabulü - UTSO')
+@section('header', 'Kapı 0: İhtiyaç Kabulü')
 
 @section('content')
 @php

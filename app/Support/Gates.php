@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * İş akışı belgesindeki karar kapıları (Gate 3, 4, 6, 7) ve kontrol listeleri.
+ * İş akışı belgesindeki karar kapıları (Kapı 3, 4, 6, 7) ve kontrol listeleri.
  */
 class Gates
 {
@@ -43,9 +43,9 @@ class Gates
         ],
         'kickoff' => [
             'no'       => 4,
-            'baslik'   => 'Proje Kick-off Onayı',
+            'baslik'   => 'Proje Başlangıç (Kick-off) Onayı',
             'soru'     => 'Kabul edilen proje uygulamaya hazır mı?',
-            'onay'     => 'Kick-off Onaylandı',
+            'onay'     => 'Başlangıç Onaylandı',
             'tip'      => 'liste',
             'maddeler' => [
                 'ko1'  => 'Hibe/sözleşme analizi',
@@ -110,7 +110,7 @@ class Gates
     {
         switch ($gate) {
             case 'kalite':
-                return $p->design_status === 'Onaylandı' ? null : 'Önce Gate 2 (Proje Tasarım Onayı) alınmalı.';
+                return $p->design_status === 'Onaylandı' ? null : 'Önce Kapı 2 (Proje Tasarım Onayı) alınmalı.';
             case 'kickoff':
                 return in_array($p->stage, ['Kabul', 'Sözleşme', 'Uygulama'], true)
                     ? null : 'Proje durumu Kabul, Sözleşme veya Uygulama olmalı.';
@@ -121,7 +121,7 @@ class Gates
                 $kapanis = ProjectGate::where('project_id', $p->id)
                     ->where('gate', 'kapanis')->where('status', 'Onaylandı')->exists();
 
-                return $kapanis ? null : 'Önce Gate 6 (Proje Kapanış Onayı) alınmalı.';
+                return $kapanis ? null : 'Önce Kapı 6 (Proje Kapanış Onayı) alınmalı.';
         }
 
         return null;
@@ -216,7 +216,7 @@ class Gates
                 'kp10' => 'Proje dosyasında ' . $belgeler->count() . ' belge var; dolu klasör: ' . $doluKlasor . '/15.',
                 'kp6'  => $ortaklar->count() . ' ortaktan belgeleri tamam olan: ' . $ortaklar->where('documents_status', 'Tamam')->count(),
                 'kp11' => $alanDurumu('sustainability_plan', 'Sürdürülebilirlik planı'),
-                'kp12' => $dersler ? 'Gate 7 sayfasında öğrenilen dersler yazılmış.' : 'Gate 7 sayfasında öğrenilen dersler henüz yazılmamış.',
+                'kp12' => $dersler ? 'Kapı 7 sayfasında öğrenilen dersler yazılmış.' : 'Kapı 7 sayfasında öğrenilen dersler henüz yazılmamış.',
             ];
         }
 

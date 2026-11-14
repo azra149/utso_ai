@@ -12,7 +12,7 @@
 
 <div class="card mt-3">
     <div class="card-header">
-        <h3 class="card-title">Yapay Zekâ Önerisi (Ajan 4)</h3>
+        <h3 class="card-title">Yapay Zekâ Önerisi (GO / NO-GO Asistanı)</h3>
     </div>
     <div class="card-body">
         @if(session('ai_hata'))

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Belge Analizi - UTSO')
-@section('header', 'Ajan 3: Belge Analizi (Taslak)')
+@section('header', 'Yapay Zekâ Asistanı: Belge Analizi (Taslak)')
 
 @section('content')
 @php

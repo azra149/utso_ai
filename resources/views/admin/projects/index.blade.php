@@ -72,7 +72,7 @@
                     @php
                         $renk = match($project->stage) {
                             'Fikir', 'Ön değerlendirme'              => 'bg-secondary text-white',
-                            'Hazırlanıyor', 'Revizyon/Clarification' => 'bg-yellow text-yellow-fg',
+                            'Hazırlanıyor', 'Revizyon / Açıklama Talebi' => 'bg-yellow text-yellow-fg',
                             'Başvuruldu', 'Değerlendirmede'          => 'bg-blue text-blue-fg',
                             'Kabul', 'Sözleşme', 'Uygulama'          => 'bg-green text-green-fg',
                             'Red'                                    => 'bg-red text-red-fg',

@@ -53,7 +53,7 @@ class ControlTowerController extends Controller
 
         foreach (Evaluation::where('approval_status', 'Onay Bekliyor')->get() as $e) {
             $kararlar->push([
-                'tur'   => 'Gate 1: GO/NO-GO onayı',
+                'tur'   => 'Kapı 1: GO/NO-GO onayı',
                 'ad'    => $e->project_title,
                 'link'  => route('admin.evaluations.edit', $e->id),
                 'tarih' => $e->updated_at,
@@ -62,7 +62,7 @@ class ControlTowerController extends Controller
 
         foreach (Project::where('design_status', 'Onay Bekliyor')->get() as $p) {
             $kararlar->push([
-                'tur'   => 'Gate 2: Proje tasarım onayı',
+                'tur'   => 'Kapı 2: Proje tasarım onayı',
                 'ad'    => $p->title,
                 'link'  => route('admin.projects.design', $p->id),
                 'tarih' => $p->updated_at,
@@ -75,7 +75,7 @@ class ControlTowerController extends Controller
                 continue;
             }
             $kararlar->push([
-                'tur'   => 'Gate ' . $t['no'] . ': ' . $t['baslik'],
+                'tur'   => 'Kapı ' . $t['no'] . ': ' . $t['baslik'],
                 'ad'    => $g->project->title,
                 'link'  => route('admin.projects.gate', [$g->project_id, $g->gate]),
                 'tarih' => $g->updated_at,

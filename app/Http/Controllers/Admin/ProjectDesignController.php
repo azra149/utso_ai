@@ -8,7 +8,7 @@ use App\Models\ProjectPartner;
 use Illuminate\Http\Request;
 
 /**
- * Aşama 4: Proje Konsept Dosyası + Gate 2 (Proje Tasarım Onayı)
+ * Aşama 4: Proje Konsept Dosyası + Kapı 2 (Proje Tasarım Onayı)
  */
 class ProjectDesignController extends Controller
 {
@@ -38,7 +38,7 @@ class ProjectDesignController extends Controller
             && request()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman']);
     }
 
-    // Gate 2 ön kontrolü (kural tabanlı)
+    // Kapı 2 ön kontrolü (kural tabanlı)
     private function kontroller(Project $p): array
     {
         $liste = [];
@@ -153,7 +153,7 @@ class ProjectDesignController extends Controller
             ]);
 
             return redirect()->route('admin.projects.design', $project)
-                ->with('success', 'Proje tasarımı onaylandı (Gate 2).');
+                ->with('success', 'Proje tasarımı onaylandı (Kapı 2).');
         }
 
         if (! in_array($project->design_status, ['Onay Bekliyor', 'Onaylandı'], true)) {

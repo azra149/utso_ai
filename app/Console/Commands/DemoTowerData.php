@@ -15,7 +15,7 @@ class DemoTowerData extends Command
 {
     protected $signature = 'demo:tower {--temizle : Demo kayıtlarını siler} {--force : Yerel ortam dışında da çalıştırır}';
 
-    protected $description = 'Control Tower panelini denemek için [DEMO] ön ekli örnek kayıtlar oluşturur veya siler';
+    protected $description = 'Yönetim Kontrol Merkezi panelini denemek için [DEMO] ön ekli örnek kayıtlar oluşturur veya siler';
 
     public function handle(): int
     {
@@ -39,7 +39,7 @@ class DemoTowerData extends Command
         }
 
         $this->olustur();
-        $this->info('[DEMO] kayıtları oluşturuldu. Control Tower sayfasını yenileyin.');
+        $this->info('[DEMO] kayıtları oluşturuldu. Yönetim Kontrol Merkezi sayfasını yenileyin.');
         $this->line('Silmek için: php artisan demo:tower --temizle');
 
         return self::SUCCESS;

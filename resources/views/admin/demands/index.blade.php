@@ -41,7 +41,7 @@
                     <th>Öncelik</th>
                     <th>Potansiyel</th>
                     <th>Muhtemel Fon</th>
-                    <th>Gate 0</th>
+                    <th>Kapı 0</th>
                     <th class="w-1">İşlemler</th>
                 </tr>
             </thead>
@@ -92,7 +92,7 @@
                         </td>
                         <td>
                             <div class="btn-list flex-nowrap">
-                                <a href="{{ route('admin.demands.decision', $demand->id) }}" class="btn btn-sm btn-outline-info">Gate 0</a>
+                                <a href="{{ route('admin.demands.decision', $demand->id) }}" class="btn btn-sm btn-outline-info">Kapı 0</a>
                                 <a href="{{ route('admin.demands.edit', $demand->id) }}" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <form action="{{ route('admin.demands.destroy', $demand->id) }}" method="POST" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
                                     @csrf

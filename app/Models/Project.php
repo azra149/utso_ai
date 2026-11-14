@@ -11,7 +11,7 @@ class Project extends Model
 
     public const STAGES = [
         'Fikir', 'Ön değerlendirme', 'Hazırlanıyor', 'Başvuruldu', 'Değerlendirmede',
-        'Revizyon/Clarification', 'Kabul', 'Red', 'Sözleşme', 'Uygulama', 'Tamamlandı',
+        'Revizyon / Açıklama Talebi', 'Kabul', 'Red', 'Sözleşme', 'Uygulama', 'Tamamlandı',
     ];
 
     public const CURRENCIES = ['TRY' => '₺', 'EUR' => '€', 'USD' => '$'];
