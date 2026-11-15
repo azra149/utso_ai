@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
 use App\Http\Controllers\Admin\ProjectFileController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ProjectGateController;           
 use App\Http\Controllers\Admin\ControlTowerController;
 use App\Http\Controllers\Admin\PerformanceController;
@@ -114,6 +115,18 @@ Route::middleware('auth')->group(function () {
         Route::delete('projects/{project}/dosya/{belge}', [ProjectFileController::class, 'destroy'])
             ->middleware('role:super-admin|yonetici|uzman')
             ->name('admin.projects.file.destroy');
+                    Route::get('raporlar', [ReportController::class, 'index'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.index');
+        Route::get('raporlar/yonetim', [ReportController::class, 'management'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.management');
+        Route::get('raporlar/proje/{project}/teknik', [ReportController::class, 'technical'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.technical');
+        Route::get('raporlar/proje/{project}/finansal', [ReportController::class, 'financial'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.financial');
                     Route::post('knowledge/{knowledge}/analiz', [DocumentAgentController::class, 'analyze'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.knowledge.analyze');
