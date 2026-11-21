@@ -1,7 +1,7 @@
 {
   "eu": {
-    "aktif": true,
-    "max_sayfa": 6,
+    "aktif": false,
+    "max_sayfa": 10,
     "sayfa_boyutu": 100,
     "programlar": {
       "Horizon Europe": "43108390",
@@ -10,14 +10,18 @@
     }
   },
   "kaynaklar": [
-    { "ad": "ZAFER Kalkınma Ajansı", "kok": "https://www.zafer.gov.tr/", "max_sayfa": 5, "max_kayit": 100, "aktif": true },
-    { "ad": "Türkiye Ulusal Ajansı (Erasmus+)", "kok": "https://www.ua.gov.tr/", "max_sayfa": 5, "max_kayit": 100, "aktif": true },
-    { "ad": "İŞKUR", "kok": "https://www.iskur.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "Ticaret Bakanlığı", "kok": "https://ticaret.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "Sanayi ve Teknoloji Bakanlığı", "kok": "https://www.sanayi.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "Yatırım Destek Platformu (Kalkınma Ajansları)", "kok": "https://www.yatirimadestek.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "TOBB", "kok": "https://www.tobb.org.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "TKDK (IPARD)", "kok": "https://www.tkdk.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": true },
-    { "ad": "Interreg NEXT Karadeniz", "kok": "https://blacksea-cbc.net/", "max_sayfa": 3, "max_kayit": 50, "aktif": true }
+    { "ad": "ZAFER Kalkınma Ajansı", "kok": "https://www.zafer.gov.tr/", "max_sayfa": 10, "max_kayit": 200, "aktif": false  },
+    { "ad": "Türkiye Ulusal Ajansı (Erasmus+)", "kok": "https://www.ua.gov.tr/", "max_sayfa": 8, "max_kayit": 150, "aktif": false  },
+    { "ad": "İŞKUR", "kok": "https://www.iskur.gov.tr/", "max_sayfa": 6, "max_kayit": 120, "aktif": false  },
+    { "ad": "Ticaret Bakanlığı", "kok": "https://ticaret.gov.tr/", "max_sayfa": 6, "max_kayit": 120, "aktif": false  },
+    { "ad": "Sanayi ve Teknoloji Bakanlığı", "kok": "https://www.sanayi.gov.tr/", "max_sayfa": 6, "max_kayit": 120, "aktif": false  },
+    { "ad": "Yatırım Destek Platformu (Kalkınma Ajansları)", "kok": "https://www.yatirimadestek.gov.tr/", "max_sayfa": 8, "max_kayit": 150, "aktif": false  },
+    { "ad": "TOBB", "kok": "https://www.tobb.org.tr/", "max_sayfa": 6, "max_kayit": 120, "aktif": false  },
+    { "ad": "TKDK (IPARD)", "kok": "https://www.tkdk.gov.tr/", "max_sayfa": 6, "max_kayit": 120, "aktif": false  },
+    { "ad": "Interreg NEXT Karadeniz", "kok": "https://blacksea-cbc.net/", "max_sayfa": 4, "max_kayit": 60, "aktif": false },
+    { "ad": "AB Türkiye Delegasyonu (IPA)", "kok": "https://www.avrupa.info.tr/", "max_sayfa": 5, "max_kayit": 80, "aktif": false },
+    { "ad": "Interreg Euro-MED", "kok": "https://interreg-euro-med.eu/", "max_sayfa": 4, "max_kayit": 60, "aktif": false },
+    { "ad": "Interreg Europe", "kok": "https://www.interregeurope.eu/", "max_sayfa": 4, "max_kayit": 60, "aktif": false },
+    { "ad": "Tarım ve Orman Bakanlığı", "kok": "https://www.tarimorman.gov.tr/", "max_sayfa": 4, "max_kayit": 80, "aktif": false }
   ]
 }

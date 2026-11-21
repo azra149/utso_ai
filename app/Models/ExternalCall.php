@@ -16,4 +16,23 @@ class ExternalCall extends Model
     {
         return $this->belongsTo(FundingCall::class);
     }
+
+    // Çağrı olmayan sayfaları (kurum birimleri, form sayfaları) tanır
+    public static function cagriDegil(?string $source, ?string $title): bool
+    {
+        $t = mb_strtolower(trim((string) $title));
+
+        foreach (['genel müdürlüğü', 'dairesi', 'daire başkanlığı', 'ilgili kişi', 'statistik programı'] as $k) {
+            if (str_contains($t, $k)) {
+                return true;
+            }
+        }
+
+        // İŞKUR menü başlıkları "..." ile biter
+        if (str_contains((string) $source, 'İŞKUR') && str_ends_with($t, '...')) {
+            return true;
+        }
+
+        return false;
+    }
 }

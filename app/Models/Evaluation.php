@@ -36,12 +36,13 @@ class Evaluation extends Model
 
     protected $fillable = [
         'funding_call_id', 'demand_id', 'project_title', 'evaluator',
-        'criteria', 'score', 'decision', 'decision_reason', 'notes',
+        'criteria', 'score', 'decision', 'decision_reason', 'notes', 'ai_details',
         'approval_status', 'approved_by',
     ];
 
     protected $casts = [
-        'criteria' => 'array',
+          'criteria' => 'array',
+        'ai_details' => 'array',
     ];
     public function demand()
     {

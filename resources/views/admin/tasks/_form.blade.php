@@ -23,6 +23,19 @@
         <input type="text" class="form-control" name="title" value="{{ $v('title') }}" placeholder="Örn: Eğitim programının düzenlenmesi" required>
     </div>
 
+    {{-- YENİ: İş Paketi seçimi --}}
+    <div class="col-12 mb-3">
+        <label class="form-label">İş Paketi</label>
+        <select name="work_package_id" class="form-select">
+            <option value="">Seçiniz (isteğe bağlı)</option>
+            @foreach(\App\Models\WorkPackage::with('project')->orderBy('project_id')->orderBy('code')->get() as $ip)
+                <option value="{{ $ip->id }}" {{ old('work_package_id', $t->work_package_id ?? '') == $ip->id ? 'selected' : '' }}>
+                    {{ $ip->code }} – {{ \Illuminate\Support\Str::limit($ip->title, 40) }} ({{ \Illuminate\Support\Str::limit(optional($ip->project)->title, 30) }})
+                </option>
+            @endforeach
+        </select>
+    </div>
+
     <div class="col-md-4 mb-3">
         <label class="form-label required">Sorumlu</label>
         <input type="text" class="form-control" name="assigned_to" value="{{ $v('assigned_to') }}" required>

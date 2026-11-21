@@ -96,6 +96,12 @@
                                     @if($project->end_date) – {{ \Carbon\Carbon::parse($project->end_date)->format('d.m.Y') }} @endif
                                 </div>
                             @endif
+                                                        @if($project->application_no || $project->expected_result_date)
+                                <div class="small text-muted">
+                                    @if($project->application_no) Başvuru no: <strong>{{ $project->application_no }}</strong> @endif
+                                    @if($project->expected_result_date) · Tahmini sonuç: {{ \Carbon\Carbon::parse($project->expected_result_date)->format('d.m.Y') }} @endif
+                                </div>
+                            @endif
                             @if($project->partners || $project->description)
                                 <details>
                                     <summary class="small text-primary" style="cursor:pointer;">Ayrıntılar</summary>
@@ -112,6 +118,9 @@
                         <td>
                             <div class="btn-list flex-nowrap">
                                 <a href="{{ route('admin.projects.design', $project->id) }}" class="btn btn-sm btn-outline-secondary">Tasarım</a>
+                                        @hasanyrole('super-admin|yonetici|uzman')
+                                <a href="{{ route('admin.projects.assistant', $project->id) }}" class="btn btn-sm btn-outline-primary">🤖 Asistan</a>
+                                @endhasanyrole
                                 <a href="{{ route('admin.projects.gates', $project->id) }}" class="btn btn-sm btn-outline-info">Kapılar</a>
                                 <a href="{{ route('admin.projects.file', $project->id) }}" class="btn btn-sm btn-outline-success">Dosya</a>
                                 <a href="{{ route('admin.projects.budget', $project->id) }}" class="btn btn-sm btn-outline-success">Bütçe</a>    

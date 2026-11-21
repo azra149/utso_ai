@@ -31,6 +31,11 @@ class ImportExternalCalls extends Command
         $guncellenen = 0;
 
         foreach ($items as $it) {
+                        if (ExternalCall::cagriDegil($it['source'] ?? '', $it['title'] ?? '')) {
+                continue;
+            }
+            $onceki = ExternalCall::where('uid', $it['uid'])->first();
+
             $kayit = ExternalCall::updateOrCreate(
                 ['uid' => $it['uid']],
                 [
@@ -39,10 +44,10 @@ class ImportExternalCalls extends Command
                     'call_code'      => $it['call_code'] ?? null,
                     'url'            => $it['url'],
                     'raw_content'    => $it['raw_content'] ?? null,
-                    'ai_summary'     => $it['ai_summary'] ?? null,
-                    'ai_keywords'    => ! empty($it['ai_keywords']) ? implode(', ', $it['ai_keywords']) : null,
-                    'support_amount' => $it['support_amount'] ?? null,
-                    'eligible'       => $it['eligible'] ?? null,
+                    'ai_summary'     => $it['ai_summary'] ?? $onceki?->ai_summary,
+                    'ai_keywords'    => ! empty($it['ai_keywords']) ? implode(', ', $it['ai_keywords']) : $onceki?->ai_keywords,
+                    'support_amount' => $it['support_amount'] ?? $onceki?->support_amount,
+                    'eligible'       => $it['eligible'] ?? $onceki?->eligible,
                     'deadline'       => $it['deadline'] ?? null,
                     'published_at'   => $it['published_at'] ?? null,
                     'fetched_at'     => $it['fetched_at'] ?? now(),

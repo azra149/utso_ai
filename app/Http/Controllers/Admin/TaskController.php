@@ -14,6 +14,7 @@ class TaskController extends Controller
     {
         return [
             'project_id'         => 'required|exists:projects,id',
+            'work_package_id'    => 'nullable|exists:work_packages,id',
             'title'              => 'required|string|max:255',
             'assigned_to'        => 'required|string|max:255',
             'start_date'         => 'nullable|date',

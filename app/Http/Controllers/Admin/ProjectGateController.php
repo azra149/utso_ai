@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Models\KnowledgeBase;
 use App\Models\ProjectGate;
 use App\Support\Gates;
 use Illuminate\Http\Request;
@@ -115,7 +116,34 @@ class ProjectGateController extends Controller
 
         return redirect()->route('admin.projects.gate', [$project->id, $gate])->with('success', 'Kontrol listesi kaydedildi.');
     }
+    // Kapı 7 onaylanınca proje sonuçlarını Kurumsal Hafıza'ya (bilgi bankası) yazar
+    private function hafizayaAktar(Project $project, ProjectGate $kayit): void
+    {
+        $t = Gates::TANIM['kurumsal'];
 
+        $metin = "Program: {$project->program}\n"
+            . "Bütçe: {$project->budget} {$project->currency}\n"
+            . "Süre: {$project->start_date} - {$project->end_date}\n"
+            . "Ortaklar: {$project->partners}\n\n";
+
+        foreach ($t['maddeler'] as $anahtar => $soru) {
+            $not = trim((string) ($kayit->items[$anahtar]['not'] ?? ''));
+            if ($not !== '') {
+                $metin .= $soru . "\n" . $not . "\n\n";
+            }
+        }
+
+        KnowledgeBase::updateOrCreate(
+            ['project_id' => $project->id, 'category' => 'Proje Kapanış Özeti'],
+            [
+                'title'       => $project->title . ' - Kurumsal Hafıza Kaydı',
+                'author'      => request()->user()->name,
+                'description' => $metin,
+                'folder'      => '15',
+                'doc_date'    => now()->toDateString(),
+            ]
+        );
+    }
     public function decide(Request $request, Project $project, string $gate)
     {
         $t = Gates::TANIM[$gate];
@@ -151,6 +179,10 @@ class ProjectGateController extends Controller
             if ($gate === 'kapanis' && $project->stage === 'Uygulama') {
                 $project->update(['stage' => 'Tamamlandı']);
                 $mesaj .= ' Proje durumu "Tamamlandı" yapıldı.';
+            }
+                        if ($gate === 'kurumsal') {
+                $this->hafizayaAktar($project, $kayit);
+                $mesaj .= ' Proje bilgileri Kurumsal Hafızaya aktarıldı.';
             }
 
             return redirect()->route('admin.projects.gate', [$project->id, $gate])->with('success', $mesaj);

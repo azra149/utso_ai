@@ -41,6 +41,7 @@
             <div class="mt-2 d-flex gap-2">
                 <a href="{{ route('admin.projects.edit', $project->id) }}" class="btn btn-sm btn-outline-primary">Proje bilgileri</a>
                 <a href="{{ route('admin.tasks.index') }}" class="btn btn-sm btn-outline-primary">Faaliyetler</a>
+                                <a href="{{ route('admin.projects.assistant', $project->id) }}" class="btn btn-sm btn-outline-primary">🤖 AI Asistan</a>
             </div>
         </div>
         <div class="text-end">
@@ -74,7 +75,38 @@
         @endforeach
     </div>
 </div>
+@hasanyrole('super-admin|yonetici|uzman')
+<div class="card mb-3">
+    <div class="card-header"><h3 class="card-title">🤖 Yapay zekâ yardımcısı (sadece öneri, karar sizindir)</h3></div>
+    <div class="card-body">
+        <div class="d-flex gap-2 mb-3">
+            <form method="POST" action="{{ route('admin.projects.design.ai', [$project->id, 'gelistirme']) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary">Taslak önerisi al</button>
+            </form>
+            <form method="POST" action="{{ route('admin.projects.design.ai', [$project->id, 'kalite']) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary">Tutarlılık kontrolü yap</button>
+            </form>
+        </div>
 
+        @if(session('ai_hata'))
+            <div class="alert alert-warning">{{ session('ai_hata') }}</div>
+        @endif
+
+        @if(session('ai_proje'))
+            @php($ai = session('ai_proje'))
+            <h4>{{ $ai['tur'] === 'kalite' ? 'Tutarlılık kontrolü' : 'Taslak önerileri' }}</h4>
+            @if($ai['ozet'])<p class="text-muted">{{ $ai['ozet'] }}</p>@endif
+            <ul class="list-group">
+                @foreach($ai['maddeler'] as $m)
+                    <li class="list-group-item"><strong>{{ $m['baslik'] }}</strong><br>{{ $m['metin'] }}</li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+</div>
+@endhasanyrole
 <form method="POST" action="{{ route('admin.projects.design.update', $project->id) }}">
     @csrf
     @method('PUT')
@@ -95,7 +127,7 @@
             @endforeach
 
             <hr>
-            <h4 class="mb-3">Ek analizler (önerilir)</h4>
+            <h4 class="mb-3">Ek analizler ve başvuru bölümleri (önerilir)</h4>
             @foreach($istegeBagli as $alan => $ad)
                 <div class="mb-3">
                     <label class="form-label">{{ $ad }}</label>

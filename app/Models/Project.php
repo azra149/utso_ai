@@ -24,6 +24,9 @@ class Project extends Model
         'title', 'code', 'manager', 'program', 'budget', 'currency', 'stage', 'role',
         'partners', 'start_date', 'end_date', 'contract_date', 'description', 'strategic_goal_id',
         'evaluation_id', 'funding_call_id',
+        'application_no', 'application_date', 'expected_result_date', 'info_request', 'next_action', 'responsible',
+                'methodology', 'management_plan', 'communication_plan', 'milestones',
+        'report_frequency', 'next_report_date', 'report_note',
         'problem', 'need', 'general_objective', 'specific_objectives', 'target_group',
         'expected_outputs', 'expected_results', 'indicators', 'expected_impact',
         'stakeholders', 'assumptions', 'sustainability_plan', 'dissemination_plan', 'visibility_plan',
@@ -33,7 +36,10 @@ class Project extends Model
     protected $casts = [
         'design_approved_at' => 'datetime',
     ];
-
+    public function workPackages()
+    {
+        return $this->hasMany(WorkPackage::class);
+    }
     public function tasks()
     {
         return $this->hasMany(Task::class);

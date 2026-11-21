@@ -30,6 +30,15 @@ class StoreProjectRequest extends FormRequest
             'contract_date'     => 'nullable|date',
             'description'       => 'nullable|string',
             'strategic_goal_id' => 'nullable|exists:strategic_goals,id',
+            'application_no'       => 'nullable|string|max:255',
+            'application_date'     => 'nullable|date',
+            'expected_result_date' => 'nullable|date',
+            'info_request'         => 'nullable|string',
+            'next_action'          => 'nullable|string',
+            'responsible'          => 'nullable|string|max:255',
+                        'report_frequency'     => 'nullable|string|max:50',
+            'next_report_date'     => 'nullable|date',
+            'report_note'          => 'nullable|string|max:1000',
         ];
     }
 }

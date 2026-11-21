@@ -23,6 +23,7 @@ class EvaluationController extends Controller
             'approval_status' => ['nullable', Rule::in(Evaluation::APPROVALS)],
             'approved_by'     => 'nullable|string|max:255',
             'criteria'        => 'required|array',
+            'ai_details'      => 'nullable|string',
         ];
 
         foreach (array_keys(Evaluation::CRITERIA) as $anahtar) {
@@ -45,6 +46,13 @@ class EvaluationController extends Controller
     private function prepare(array $data): array
     {
         $data['score'] = Evaluation::calculate($data['criteria'])['score'];
+
+        if (! empty($data['ai_details'])) {
+            $cozulen = json_decode($data['ai_details'], true);
+            $data['ai_details'] = is_array($cozulen) ? $cozulen : null;
+        } else {
+            $data['ai_details'] = null;
+        }
 
         if (! request()->user()->hasAnyRole(['super-admin', 'yonetici'])) {
             unset($data['approval_status'], $data['approved_by']);

@@ -25,6 +25,7 @@
 </div>
 
 <h4 class="mt-2 mb-3">Değerlendirme Kriterleri</h4>
+@include('admin.evaluations._ai_kriter')
 <div class="row">
     @foreach(\App\Models\Evaluation::CRITERIA as $anahtar => $soru)
         <div class="col-md-6 mb-3">

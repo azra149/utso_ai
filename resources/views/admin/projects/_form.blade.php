@@ -30,6 +30,49 @@
             @endforeach
         </select>
     </div>
+    <div class="col-12"><hr><h4 class="mb-3">Başvuru Takibi</h4></div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Başvuru Numarası</label>
+        <input type="text" class="form-control" name="application_no" value="{{ $v('application_no') }}">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Başvuru Tarihi</label>
+        <input type="date" class="form-control" name="application_date" value="{{ $v('application_date') }}">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Tahmini Sonuç Tarihi</label>
+        <input type="date" class="form-control" name="expected_result_date" value="{{ $v('expected_result_date') }}">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Ek Bilgi Talebi / Açıklama (Clarification)</label>
+        <textarea class="form-control" name="info_request" rows="2">{{ $v('info_request') }}</textarea>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Sonraki İşlem</label>
+        <textarea class="form-control" name="next_action" rows="2">{{ $v('next_action') }}</textarea>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Sorumlu Personel</label>
+        <input type="text" class="form-control" name="responsible" value="{{ $v('responsible') }}">
+    </div>
+        <div class="col-12"><hr><h4 class="mb-3">Raporlama Takvimi</h4></div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Raporlama Sıklığı</label>
+        <select name="report_frequency" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach(['Aylık', '3 aylık', '6 aylık', 'Yıllık', 'Sözleşmeye göre'] as $s)
+                <option value="{{ $s }}" {{ $v('report_frequency') == $s ? 'selected' : '' }}>{{ $s }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Bir Sonraki Rapor Tarihi</label>
+        <input type="date" class="form-control" name="next_report_date" value="{{ $v('next_report_date') }}">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Rapor Notu</label>
+        <input type="text" class="form-control" name="report_note" value="{{ $v('report_note') }}" placeholder="Örn: Ara rapor, mali rapor ile birlikte">
+    </div>
     <div class="col-12 mb-3">
         <label class="form-label">Stratejik Plan Hedefi (2023-2026)</label>
         <select name="strategic_goal_id" class="form-select">

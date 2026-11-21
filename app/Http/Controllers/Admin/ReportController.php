@@ -10,6 +10,7 @@ use App\Models\KnowledgeBase;
 use App\Models\Project;
 use App\Models\ProjectGate;
 use App\Models\ProjectPartner;
+use App\Models\BudgetPayment;
 use App\Models\Risk;
 use App\Models\Task;
 use App\Support\Gates;
@@ -209,9 +210,12 @@ class ReportController extends Controller
             );
         }
 
-        $partnerler = ProjectPartner::with('partner')->where('project_id', $project->id)->get();
+            $partnerler = ProjectPartner::with('partner')->where('project_id', $project->id)->get();
+        $odemeler = BudgetPayment::with('item.projectPartner.partner')
+            ->where('project_id', $project->id)
+            ->orderBy('invoice_date')->orderBy('id')->get();
 
-        return view('admin.reports.financial', compact('project', 'tasks', 'planli', 'harcanan', 'partnerler'));
+        return view('admin.reports.financial', compact('project', 'tasks', 'planli', 'harcanan', 'partnerler', 'odemeler'));
     }
 
     // ---------------------------------------------------------------- yardımcılar

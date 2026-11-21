@@ -188,30 +188,38 @@
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-thumb { background: #c5cedb; border-radius: 8px; border: 2px solid var(--utso-bg); }
     :focus-visible { outline: 2px solid var(--utso-gold); outline-offset: 2px; }
+    /* ---------- Küçük cila ---------- */
+.row-cards .card { box-shadow: 0 1px 2px rgba(12,35,64,.06); transition: box-shadow .15s; }
+.row-cards .card:hover { box-shadow: 0 6px 18px rgba(12,35,64,.10); }
+.table-vcenter tbody tr:hover { background: #f7f9fc; }
+.badge { font-weight: 600; }
+@media (max-width: 768px) {
+    .card-body { padding: .85rem; }
+    .table-responsive { font-size: .9rem; }
+}
     </style>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3282d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='white'%3EU%3C/text%3E%3C/svg%3E">
+    <link href="{{ asset('css/utso-tema.css') }}?v={{ @filemtime(public_path('css/utso-tema.css')) }}" rel="stylesheet"/>
 </head>
 <body class="layout-fluid">
     <div class="page">
         <!-- Sidebar / Sol Menü -->
-        <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="light">
             <div class="container-fluid">
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <h1 class="navbar-brand navbar-brand-autodark mb-0">
-                    <a href="{{ route('admin.dashboard') }}" class="utso-brand">
-                        {{-- Logoyu public/images/utso-logo.png olarak koyarsan otomatik görünür --}}
-                        @if(file_exists(public_path('images/utso-logo.png')))
-                            <img src="{{ asset('images/utso-logo.png') }}" alt="UTSO">
-                        @else
-                            <span class="utso-mark">U</span>
-                        @endif
-                        <span class="utso-brand-text">
-                            <strong>UTSO</strong>
-                            <span>Proje Yönetim Sistemi</span>
-                        </span>
-                    </a>
-                </h1>
+ <h1 class="navbar-brand navbar-brand-autodark mb-0">
+    <a href="{{ route('admin.dashboard') }}" class="utso-brand">
+        @php
+            $logo = file_exists(public_path('images/utso-logo.png')) ? 'images/utso-logo.png' : 'images/utso_logo.png';
+        @endphp
+        <img src="{{ asset($logo) }}" alt="Uşak Ticaret ve Sanayi Odası">
+        <span class="utso-brand-text">
+            <span>Proje Yönetim Sistemi</span>
+        </span>
+    </a>
+</h1>
                 <div class="collapse navbar-collapse" id="sidebar-menu">
                     <ul class="navbar-nav pt-lg-2">
 
@@ -330,6 +338,24 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></svg>
                                 </span>
                                 <span class="nav-link-title">Proje Ortakları</span>
+                            </a>
+                        </li>
+                                                <!-- İş Paketleri -->
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.work_packages.*') ? 'active' : '' }}" href="{{ route('admin.work_packages.index') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /></svg>
+                                </span>
+                                <span class="nav-link-title">İş Paketleri</span>
+                            </a>
+                        </li>
+                        <!-- Satın Alma -->
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.procurements.*') ? 'active' : '' }}" href="{{ route('admin.procurements.index') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" /></svg>
+                                </span>
+                                <span class="nav-link-title">Satın Alma</span>
                             </a>
                         </li>
                         <li class="nav-grup">Kontrol ve hafıza</li>

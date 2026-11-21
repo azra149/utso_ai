@@ -16,6 +16,7 @@ class Task extends Model
 
     protected $fillable = [
         'project_id', 'title', 'assigned_to', 'start_date', 'due_date', 'progress', 'status',
+                'work_package_id',
         'planned_budget', 'actual_spent',
         'deliverable', 'deliverable_status',
         'indicator', 'indicator_target', 'indicator_actual',
@@ -26,7 +27,10 @@ class Task extends Model
     protected $casts = [
         'evidence_collected' => 'boolean',
     ];
-
+    public function workPackage()
+    {
+        return $this->belongsTo(WorkPackage::class);
+    }
     public function project()
     {
         return $this->belongsTo(Project::class);

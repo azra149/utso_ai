@@ -8,6 +8,7 @@ use App\Models\ExternalCall;
 use App\Models\FundingCall;
 use App\Models\Project;
 use App\Models\ProjectGate;
+use App\Models\ProjectPartner;
 use App\Models\Risk;
 use App\Models\Task;
 use App\Support\Gates;
@@ -185,7 +186,88 @@ class ControlTowerController extends Controller
             ])
             ->filter(fn ($x) => $x['kalan'] <= 60)
             ->values();
+        // 7) Çıktılar: teslim edilmemiş olanlar
+        $ciktilar = Task::with('project')
+            ->whereNotNull('deliverable')
+            ->where('deliverable', '!=', '')
+            ->whereNotIn('deliverable_status', ['Teslim edildi', 'Onaylandı'])
+            ->orderBy('due_date')
+            ->limit(12)
+            ->get()
+            ->map(fn ($t) => [
+                'id'       => $t->id,
+                'cikti'    => $t->deliverable,
+                'faaliyet' => $t->title,
+                'proje'    => $t->project?->title,
+                'durum'    => $t->deliverable_status,
+                'bitis'    => $t->due_date ? Carbon::parse($t->due_date)->format('d.m.Y') : '—',
+                'kalan'    => $t->due_date ? $gun($t->due_date) : null,
+            ]);
 
+        // 8) Göstergeler: hedefi olan, en geride kalanlar
+        $gostergeler = Task::with('project')
+            ->whereNotNull('indicator')->where('indicator', '!=', '')
+            ->whereNotNull('indicator_target')->where('indicator_target', '>', 0)
+            ->get()
+            ->map(function ($t) {
+                $hedef = (float) $t->indicator_target;
+                $gercek = (float) $t->indicator_actual;
+
+                return [
+                    'gosterge' => $t->indicator,
+                    'proje'    => $t->project?->title,
+                    'hedef'    => $hedef,
+                    'gercek'   => $gercek,
+                    'oran'     => (int) round($gercek / $hedef * 100),
+                    'bitti'    => $t->status === 'Tamamlandı',
+                ];
+            })
+            ->sortBy('oran')->values()->take(12);
+
+        // 9) Partnerler: belgesi eksik veya henüz teyit edilmemiş
+        $partnerler = ProjectPartner::with(['project', 'partner'])
+            ->whereHas('project', fn ($q) => $q->whereNotIn('stage', ['Tamamlandı', 'Red']))
+            ->where('status', '!=', 'Ayrıldı')
+            ->where(function ($q) {
+                $q->whereNull('documents_status')
+                  ->orWhere('documents_status', '!=', 'Tamam')
+                  ->orWhere('status', '!=', 'Teyit edildi');
+            })
+            ->limit(15)
+            ->get();
+
+        // 10) Raporlama takvimi (45 gün)
+        $raporlar = Project::whereNotNull('next_report_date')
+            ->whereNotIn('stage', ['Tamamlandı', 'Red', 'Fikir'])
+            ->orderBy('next_report_date')
+            ->get()
+            ->map(fn ($p) => [
+                'id'     => $p->id,
+                'baslik' => $p->title,
+                'sikli'  => $p->report_frequency,
+                'not'    => $p->report_note,
+                'tarih'  => Carbon::parse($p->next_report_date)->format('d.m.Y'),
+                'kalan'  => $gun($p->next_report_date),
+            ])
+            ->filter(fn ($x) => $x['kalan'] <= 45)
+            ->values();
+                    // 11) Başvuru takibi: başvurulmuş, değerlendirmede veya açıklama talebi gelmiş projeler
+        $basvurular = Project::whereIn('stage', ['Başvuruldu', 'Değerlendirmede', 'Revizyon / Açıklama Talebi'])
+            ->orderBy('expected_result_date')
+            ->limit(12)
+            ->get()
+            ->map(fn ($p) => [
+                'id'      => $p->id,
+                'baslik'  => $p->title,
+                'asama'   => $p->stage,
+                'no'      => $p->application_no,
+                'tarih'   => $p->application_date ? Carbon::parse($p->application_date)->format('d.m.Y') : null,
+                'sonuc'   => $p->expected_result_date ? Carbon::parse($p->expected_result_date)->format('d.m.Y') : null,
+                'kalan'   => $p->expected_result_date ? $gun($p->expected_result_date) : null,
+                'talep'   => $p->info_request,
+                'sonraki' => $p->next_action,
+                'sorumlu' => $p->responsible,
+            ]);
         return view('admin.tower', [
             'gecikenSayisi'  => $gecikenSayisi,
             'yaklasanSayisi' => $yaklasanSayisi,
@@ -196,6 +278,11 @@ class ControlTowerController extends Controller
             'riskler'        => $riskler,
             'cagrilar'       => $cagrilar,
             'projeTakvimi'   => $projeTakvimi,
-        ]);
+            'ciktilar'       => $ciktilar,
+            'gostergeler'    => $gostergeler,
+            'partnerler'     => $partnerler,
+            'raporlar'       => $raporlar,
+                        'raporlar'       => $raporlar,
+            ]);
     }
 }

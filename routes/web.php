@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DemandController;
 use App\Http\Controllers\Admin\FundingCallController;
 use App\Http\Controllers\Admin\EvaluationController;
 use App\Http\Controllers\Admin\EvaluationAiController;
+use App\Http\Controllers\Admin\EvaluationAutoController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
 use App\Http\Controllers\Admin\ProjectFileController;
@@ -29,7 +30,9 @@ use App\Http\Controllers\Admin\MatcherController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\ProjectPartnerController;
-
+use App\Http\Controllers\Admin\ProjectAiController;
+use App\Http\Controllers\Admin\ProcurementController;
+use App\Http\Controllers\Admin\WorkPackageController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -84,6 +87,9 @@ Route::middleware('auth')->group(function () {
                 Route::post('evaluations/{evaluation}/ai-oneri', [EvaluationAiController::class, 'oner'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.evaluations.ai');
+                    Route::post('evaluations/ai-kriterler', [EvaluationAutoController::class, 'kriterler'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:8,1'])
+            ->name('admin.evaluations.auto');
                     Route::post('evaluations/{evaluation}/proje', [EvaluationProjectController::class, 'store'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:10,1'])
             ->name('admin.evaluations.project');
@@ -94,8 +100,15 @@ Route::middleware('auth')->group(function () {
         Route::post('projects/{project}/tasarim/karar', [ProjectDesignController::class, 'decide'])
             ->middleware('role:super-admin|yonetici')
             ->name('admin.projects.design.decide');
+                    Route::post('projects/{project}/tasarim/ai/{tur}', [ProjectAiController::class, 'oner'])
+            ->whereIn('tur', ['gelistirme', 'kalite', 'partner', 'risk', 'izleme', 'rapor'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
+            ->name('admin.projects.design.ai');
                     Route::get('projects/{project}/kapilar', [ProjectGateController::class, 'index'])->name('admin.projects.gates');
-        Route::get('projects/{project}/kapilar/{gate}', [ProjectGateController::class, 'show'])
+                    Route::get('projects/{project}/asistan', [ProjectAiController::class, 'sayfa'])
+                        ->middleware('role:super-admin|yonetici|uzman')
+                        ->name('admin.projects.assistant');                       
+                    Route::get('projects/{project}/kapilar/{gate}', [ProjectGateController::class, 'show'])
             ->whereIn('gate', ['kalite', 'kickoff', 'kapanis', 'kurumsal'])
             ->name('admin.projects.gate');
         Route::put('projects/{project}/kapilar/{gate}', [ProjectGateController::class, 'update'])
@@ -147,8 +160,10 @@ Route::middleware('auth')->group(function () {
             'tasks'         => [TaskController::class,          'admin.tasks',          'super-admin|yonetici|uzman|mali-idari'],
             'knowledge'     => [KnowledgeBaseController::class, 'admin.knowledge',      'super-admin|yonetici|uzman|mali-idari'],
             'risks'         => [RiskController::class,          'admin.risks',          'super-admin|yonetici|uzman|mali-idari'],
-                        'partners'      => [PartnerController::class,       'admin.partners',       'super-admin|yonetici|uzman'],
-        ];
+            'partners'      => [PartnerController::class,       'admin.partners',       'super-admin|yonetici|uzman'],
+            'procurements'  => [ProcurementController::class,   'admin.procurements',   'super-admin|yonetici|uzman|mali-idari'],
+            'work-packages' => [WorkPackageController::class,   'admin.work_packages',  'super-admin|yonetici|uzman'],
+                        ];
 
         foreach ($moduller as $adres => [$controller, $isim, $yazanlar]) {
             // Görmek: tüm roller

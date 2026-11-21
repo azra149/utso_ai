@@ -79,9 +79,46 @@
     </table>
 @endif
 
-<h2>3. Faturalar, ödemeler ve partner harcamaları</h2>
-<p class="text-muted">
-    Fatura, ödeme ve partner bazlı gerçek harcama kayıtları sistemde henüz tutulmuyor; bu bölüm Finans kayıtları modülü eklenince dolacaktır.
-    Şu an yalnızca faaliyet bazlı planlanan ve harcanan tutarlar ile partner bütçe payları raporlanabilmektedir.
-</p>
+<h2>3. Faturalar ve ödemeler</h2>
+@if($odemeler->isEmpty())
+    <p class="text-muted">Bu projede henüz fatura / ödeme kaydı yok.</p>
+@else
+    @php
+        $odenen = (float) $odemeler->where('status', 'Ödendi')->sum('amount');
+        $bekleyen = (float) $odemeler->where('status', '!=', 'Ödendi')->sum('amount');
+        $gruplar = $odemeler->where('status', 'Ödendi')->groupBy(
+            fn ($o) => optional(optional(optional($o->item)->projectPartner)->partner)->name ?: 'TSO (proje sahibi)'
+        );
+    @endphp
+    <table class="table table-sm table-bordered">
+        <thead>
+            <tr><th>Fatura tarihi</th><th>Satıcı</th><th>Fatura no</th><th>Bütçe kalemi</th><th>Harcayan</th><th>Durum</th><th class="text-end">Tutar</th></tr>
+        </thead>
+        <tbody>
+            @foreach($odemeler as $o)
+                <tr>
+                    <td>{{ $o->invoice_date ? $o->invoice_date->format('d.m.Y') : '-' }}</td>
+                    <td>{{ $o->vendor }}</td>
+                    <td>{{ $o->invoice_no ?: '-' }}</td>
+                    <td>{{ optional($o->item)->description }}</td>
+                    <td>{{ optional(optional(optional($o->item)->projectPartner)->partner)->name ?: 'TSO' }}</td>
+                    <td>{{ $o->status }}</td>
+                    <td class="text-end">{{ $para($o->amount) }}</td>
+                </tr>
+            @endforeach
+            <tr class="fw-bold"><td colspan="6">Ödenen toplam</td><td class="text-end">{{ $para($odenen) }}</td></tr>
+            <tr class="fw-bold"><td colspan="6">Bekleyen toplam</td><td class="text-end">{{ $para($bekleyen) }}</td></tr>
+        </tbody>
+    </table>
+
+    <h2>4. Partner bazlı gerçekleşen harcamalar</h2>
+    <table class="table table-sm table-bordered">
+        <thead><tr><th>Harcayan</th><th class="text-end">Ödenen tutar</th></tr></thead>
+        <tbody>
+            @foreach($gruplar as $ad => $liste)
+                <tr><td>{{ $ad }}</td><td class="text-end">{{ $para($liste->sum('amount')) }}</td></tr>
+            @endforeach
+        </tbody>
+    </table>
+@endif
 @endsection

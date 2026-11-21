@@ -9,9 +9,22 @@ use Illuminate\Support\Facades\Storage;
 
 class KnowledgeBaseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $items = KnowledgeBase::latest()->get();
+        $q = trim((string) $request->query('q'));
+
+        $items = KnowledgeBase::query()
+            ->when($q !== '', function ($sorgu) use ($q) {
+                $sorgu->where(function ($w) use ($q) {
+                    $w->where('title', 'like', "%$q%")
+                      ->orWhere('description', 'like', "%$q%")
+                      ->orWhere('category', 'like', "%$q%")
+                      ->orWhere('author', 'like', "%$q%");
+                });
+            })
+            ->latest()
+            ->get();
+
         return view('admin.knowledge.index', compact('items'));
     }
 

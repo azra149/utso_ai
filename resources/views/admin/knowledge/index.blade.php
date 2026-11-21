@@ -70,6 +70,10 @@
                 <h3 class="card-title">Arşivlenmiş Dokümanlar</h3>
             </div>
             <div class="table-responsive">
+                <form method="GET" action="{{ route('admin.knowledge.index') }}" class="p-3 d-flex gap-2">
+    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Daha önce bu alanda ne yaptık? Kelime yaz ve ara…">
+    <button type="submit" class="btn btn-primary">Ara</button>
+</form>
                 <table class="table table-vcenter card-table">
                     <thead>
                         <tr>

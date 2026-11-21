@@ -32,7 +32,7 @@
             }
             .giris-sol::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 6px; background: var(--utso-red); }
             .giris-marka { display: flex; align-items: center; gap: .9rem; }
-            .giris-marka img { height: 56px; }
+               .giris-marka img { height: 90px; filter: brightness(0) invert(1); }
             .giris-isaret {
                 width: 56px; height: 56px; border-radius: 14px; background: var(--utso-red);
                 display: grid; place-items: center; font: 700 1.8rem 'Source Serif 4', Georgia, serif;
@@ -74,21 +74,25 @@
                 .giris-baslik { font-size: 1.7rem; }
                 .giris-alt { display: none; }
             }
+                        /* Onaylanan UTSO paleti */
+            :root { --utso-navy: #142D4E; --utso-navy-2: #1D5278; --utso-gold: #B89555; }
+            .giris-sol {
+                background-image: none !important;
+                background: linear-gradient(160deg, #142D4E 0%, #1D5278 100%) !important;
+            }
+            .giris-sol::after { background: #B89555 !important; }
+            .giris-marka img { height: 110px !important; filter: brightness(0) invert(1); }
+            .giris-baslik { color: #fff; }
+            .btn-primary { background: #1D5278 !important; }
+            .btn-primary:hover { background: #142D4E !important; }
         </style>
     </head>
     <body>
-        <div class="giris">
-            <section class="giris-sol">
                 <div class="giris-marka">
-                    @if(file_exists(public_path('images/utso-logo.png')))
-                        <img src="{{ asset('images/utso-logo.png') }}" alt="UTSO">
-                    @else
-                        <div class="giris-isaret">U</div>
-                    @endif
-                    <div>
-                        <strong>UTSO</strong>
-                        <span>Uşak Ticaret ve Sanayi Odası</span>
-                    </div>
+                    @php
+                        $logo = file_exists(public_path('images/utso-logo.png')) ? 'images/utso-logo.png' : 'images/utso_logo.png';
+                    @endphp
+                    <img src="{{ asset($logo) }}" alt="Uşak Ticaret ve Sanayi Odası">
                 </div>
 
                 <div>

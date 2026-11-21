@@ -30,6 +30,10 @@ class ProjectDesignController extends Controller
         'sustainability_plan' => 'Sürdürülebilirlik',
         'dissemination_plan'  => 'Yaygınlaştırma',
         'visibility_plan'     => 'Görünürlük',
+                'methodology'         => 'Metodoloji (yöntem ve yaklaşım)',
+        'management_plan'     => 'Yönetim ve organizasyon yapısı',
+        'communication_plan'  => 'İletişim planı',
+        'milestones'          => 'Kilometre taşları',
     ];
 
     private function duzenlenebilir(Project $p): bool

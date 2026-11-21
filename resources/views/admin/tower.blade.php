@@ -212,4 +212,146 @@
         </div>
     </div>
 </div>
+
+<div class="row row-cards mt-3">
+    {{-- Çıktılar --}}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h3 class="card-title">Teslim bekleyen çıktılar</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Çıktı</th><th>Proje</th><th>Durum</th><th>Bitiş</th></tr></thead>
+                    <tbody>
+                    @forelse($ciktilar as $c)
+                        <tr>
+                            <td>
+                                <a href="{{ route('admin.tasks.edit', $c['id']) }}">{{ \Illuminate\Support\Str::limit($c['cikti'], 40) }}</a>
+                                <div class="text-muted small">{{ \Illuminate\Support\Str::limit($c['faaliyet'], 40) }}</div>
+                            </td>
+                            <td class="small">{{ \Illuminate\Support\Str::limit($c['proje'] ?? '-', 30) }}</td>
+                            <td class="small">{{ $c['durum'] }}</td>
+                            <td class="small">{{ $c['bitis'] }}@if(!is_null($c['kalan']))<div>{!! $rozet($c['kalan']) !!}</div>@endif</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="text-muted">Teslim bekleyen çıktı yok.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- Göstergeler --}}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h3 class="card-title">Gösterge gerçekleşmesi (en geride kalanlar)</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Gösterge</th><th>Proje</th><th class="text-end">Hedef / Gerçekleşen</th><th>Oran</th></tr></thead>
+                    <tbody>
+                    @forelse($gostergeler as $g)
+                        <tr>
+                            <td>{{ \Illuminate\Support\Str::limit($g['gosterge'], 40) }}</td>
+                            <td class="small">{{ \Illuminate\Support\Str::limit($g['proje'] ?? '-', 30) }}</td>
+                            <td class="text-end small">{{ $para($g['hedef']) }} / {{ $para($g['gercek']) }}</td>
+                            <td>
+                                @if($g['bitti'] && $g['oran'] < 100)
+                                    <span class="badge bg-red-lt">%{{ $g['oran'] }} (faaliyet bitti, hedef tutmadı)</span>
+                                @elseif($g['oran'] < 50)
+                                    <span class="badge bg-orange-lt">%{{ $g['oran'] }}</span>
+                                @else
+                                    <span class="badge bg-green-lt">%{{ $g['oran'] }}</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="text-muted">Hedefi girilmiş gösterge yok.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cards mt-3">
+    {{-- Partnerler --}}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h3 class="card-title">Partnerler: eksik belge veya teyit bekleyen</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Partner</th><th>Proje</th><th>Durum</th><th>Belgeler</th></tr></thead>
+                    <tbody>
+                    @forelse($partnerler as $pp)
+                        <tr>
+                            <td>{{ \Illuminate\Support\Str::limit(optional($pp->partner)->name ?? '-', 35) }}<div class="text-muted small">{{ $pp->role }}</div></td>
+                            <td class="small"><a href="{{ route('admin.projects.edit', $pp->project_id) }}">{{ \Illuminate\Support\Str::limit(optional($pp->project)->title ?? '-', 30) }}</a></td>
+                            <td class="small">{{ $pp->status }}</td>
+                            <td>
+                                <span class="badge {{ $pp->documents_status === 'Kısmen' ? 'bg-orange-lt' : 'bg-red-lt' }}">{{ $pp->documents_status ?: 'Eksik' }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="text-muted">Eksik belgesi veya teyit bekleyen partner yok.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- Raporlama takvimi --}}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><h3 class="card-title">Yaklaşan raporlama tarihleri (45 gün)</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Proje</th><th>Sıklık</th><th>Sonraki rapor</th></tr></thead>
+                    <tbody>
+                    @forelse($raporlar as $r)
+                        <tr>
+                            <td><a href="{{ route('admin.projects.edit', $r['id']) }}">{{ \Illuminate\Support\Str::limit($r['baslik'], 40) }}</a>@if($r['not'])<div class="text-muted small">{{ \Illuminate\Support\Str::limit($r['not'], 40) }}</div>@endif</td>
+                            <td class="small">{{ $r['sikli'] ?: '—' }}</td>
+                            <td class="small">{{ $r['tarih'] }}<div>{!! $rozet($r['kalan']) !!}</div></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" class="text-muted">45 gün içinde rapor tarihi yok. Tarihleri proje düzenleme sayfasındaki "Raporlama Takvimi" bölümüne gir.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cards mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Başvuru takibi (sonuç bekleyen projeler)</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr><th>Proje</th><th>Aşama</th><th>Başvuru</th><th>Tahmini sonuç</th><th>Ek bilgi talebi</th><th>Sonraki işlem</th><th>Sorumlu</th></tr>
+                    </thead>
+                    <tbody>
+                    @forelse($basvurular as $b)
+                        <tr>
+                            <td><a href="{{ route('admin.projects.edit', $b['id']) }}">{{ \Illuminate\Support\Str::limit($b['baslik'], 45) }}</a></td>
+                            <td class="small">{{ $b['asama'] }}</td>
+                            <td class="small">{{ $b['no'] ?: '—' }}<div class="text-muted">{{ $b['tarih'] ?: '' }}</div></td>
+                            <td class="small">{{ $b['sonuc'] ?: '—' }}@if(!is_null($b['kalan']))<div>{!! $rozet($b['kalan']) !!}</div>@endif</td>
+                            <td class="small">{{ \Illuminate\Support\Str::limit($b['talep'] ?: '—', 50) }}</td>
+                            <td class="small">{{ \Illuminate\Support\Str::limit($b['sonraki'] ?: '—', 50) }}</td>
+                            <td class="small">{{ $b['sorumlu'] ?: '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="text-muted">Sonuç bekleyen başvuru yok. Bir projenin durumunu "Başvuruldu" yapıp Başvuru Takibi alanlarını doldurursan burada görünür.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
