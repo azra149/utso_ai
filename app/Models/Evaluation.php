@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Evaluation extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     // Word dosyasındaki 15 değerlendirme kriteri

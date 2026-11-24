@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BudgetPayment extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     public const STATUSES = ['Ödendi', 'Bekliyor'];
 
     protected $fillable = [

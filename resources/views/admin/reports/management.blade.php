@@ -2,6 +2,11 @@
 
 @section('title', 'Yönetim Raporu')
 
+@section('actions')
+    <a href="{{ route('admin.reports.export.yonetim', ['format' => 'pdf']) }}" class="btn btn-outline-danger">PDF indir</a>
+    <a href="{{ route('admin.reports.export.yonetim', ['format' => 'xlsx']) }}" class="btn btn-outline-success">Excel (.xlsx) indir</a>
+@endsection
+
 @section('content')
 @php
     $para = fn ($v) => number_format((float) $v, 0, ',', '.');

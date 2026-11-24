@@ -12,6 +12,21 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
 @endif
 
+@php $guncelleniyor = \App\Http\Controllers\Admin\CagriGuncelleController::suruyor(); @endphp
+@hasanyrole('super-admin|yonetici|uzman')
+<div class="d-flex justify-content-end align-items-center gap-2 mb-2">
+    @if($guncelleniyor)
+        <span class="text-muted small">Güncelleme arka planda sürüyor, bitince sayfayı yenileyin.</span>
+    @endif
+    <form method="POST" action="{{ route('admin.radar.guncelle') }}" onsubmit="return confirm('Çağrılar internetten yeniden toplanacak. Bu işlem 10-30 dakika sürebilir ve arka planda çalışır. Başlatılsın mı?')">
+        @csrf
+        <button type="submit" class="btn btn-outline-primary btn-sm" {{ $guncelleniyor ? 'disabled' : '' }}>
+            {{ $guncelleniyor ? 'Güncelleniyor...' : 'Çağrıları güncelle' }}
+        </button>
+    </form>
+</div>
+@endhasanyrole
+
 <!-- Arama -->
 <div class="card mb-3">
     <div class="card-body">

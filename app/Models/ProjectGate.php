@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProjectGate extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     protected $fillable = ['project_id', 'gate', 'items', 'status', 'note', 'approved_by', 'approved_at'];
 
     protected $casts = [

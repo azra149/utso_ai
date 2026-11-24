@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Risk extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     public const KINDS = ['Risk', 'Sorun'];

@@ -1,0 +1,155 @@
+/* ==========================================================================
+   UTSO MODERN TEMA: giriş sayfasıyla aynı görünüm (lacivert + altın + beyaz)
+   Bu dosya utso-tema.css'ten SONRA yüklenir ve onun üstüne yazar.
+   Renkleri değiştirmek için sadece aşağıdaki :root bloğunu düzenleyin.
+   ========================================================================== */
+:root {
+    --utso-navy: #142D4E;
+    --utso-navy-2: #1D5278;
+    --utso-gold: #B89555;
+    --utso-gold-light: #E6D3A8;
+    --utso-bg: #FFFFFF;          /* sayfa zemini (gri değil, beyaz) */
+    --utso-soft: #EEF4FA;        /* hafif mavi dolgu (özet kutuları vb.) */
+    --utso-line: #E3EAF3;
+    --utso-text: #1b2735;
+    --utso-muted: #5f6b7a;
+    --tblr-primary: #1D5278;
+    --tblr-primary-rgb: 29, 82, 120;
+    --tblr-link-color: #1D5278;
+    --tblr-link-color-rgb: 29, 82, 120;
+}
+
+body { background: #FFFFFF !important; color: var(--utso-text) !important; }
+a:hover { color: var(--utso-navy) !important; }
+
+/* ---------------------------------------------------------------- Sol menü */
+.navbar-vertical {
+    background-color: #142D4E !important;
+    background-image:
+        repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0, rgba(255,255,255,.04) 1px, transparent 1px, transparent 28px),
+        linear-gradient(165deg, #142D4E 0%, #1a456d 58%, #1D5278 100%) !important;
+    border-right: 0 !important;
+    box-shadow: inset -4px 0 0 #B89555 !important;
+}
+.utso-brand img {
+    width: 150px !important; height: auto !important;
+    background: none !important; padding: 0 !important; box-shadow: none !important;
+    filter: brightness(0) invert(1) !important;
+}
+.utso-brand-text span {
+    color: #E6D3A8 !important; font-size: .66rem !important; font-weight: 600 !important;
+    letter-spacing: .14em; text-transform: uppercase;
+}
+.utso-brand-text strong { color: #fff !important; }
+
+.nav-grup {
+    color: rgba(230, 211, 168, .80) !important;
+    font-size: .68rem !important; letter-spacing: .12em; text-transform: uppercase;
+}
+.navbar-vertical .nav-link {
+    color: rgba(255, 255, 255, .84) !important;
+    background: transparent !important;
+    border-left: 0 !important; border-radius: 10px !important;
+    margin: 2px .6rem !important; padding: .6rem .8rem !important;
+    box-shadow: none !important;
+}
+.navbar-vertical .nav-link .nav-link-icon { color: rgba(255, 255, 255, .62) !important; opacity: 1 !important; }
+.navbar-vertical .nav-link:hover { background: rgba(255, 255, 255, .09) !important; color: #fff !important; }
+.navbar-vertical .nav-link:hover .nav-link-icon { color: #fff !important; }
+.navbar-vertical .nav-link.active {
+    background: rgba(255, 255, 255, .13) !important; color: #fff !important; font-weight: 600 !important;
+    box-shadow: inset 3px 0 0 #B89555 !important;
+}
+.navbar-vertical .nav-link.active .nav-link-icon { color: #E6D3A8 !important; }
+.navbar-vertical a:hover { color: #fff !important; }
+.navbar-vertical .navbar-toggler { border-color: rgba(255, 255, 255, .35) !important; }
+
+/* ---------------------------------------------------------------- Üst çubuk */
+.utso-topbar { background: #fff !important; border-bottom: 1px solid var(--utso-line) !important; }
+.utso-user:hover { background: var(--utso-soft) !important; }
+.utso-avatar { background: #142D4E !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #B89555 !important; }
+
+/* ---------------------------------------------------------------- Sayfa başlığı: lacivert şerit */
+.page-header {
+    position: relative; overflow: hidden;
+    margin: 0 0 1.75rem !important; padding: 1.7rem 0 1.5rem !important;
+    background-color: #142D4E;
+    background-image:
+        repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0, rgba(255,255,255,.045) 1px, transparent 1px, transparent 28px),
+        linear-gradient(120deg, #142D4E 0%, #1D5278 100%);
+}
+.page-header::after {            /* logodaki daireyi anımsatan süs */
+    content: ''; position: absolute; right: -70px; top: -125px;
+    width: 300px; height: 300px; border-radius: 50%;
+    border: 34px solid rgba(184, 149, 85, .18); pointer-events: none;
+}
+.page-header .container-xl { position: relative; z-index: 1; }
+.page-title {
+    display: block !important;                 /* çizginin yanda değil, altta durması için */
+    color: #fff !important;
+    font-family: 'Source Serif 4', Georgia, serif !important;
+    font-size: 1.75rem !important; font-weight: 700 !important; line-height: 1.25 !important;
+}
+.page-title::after {
+    content: '' !important; display: block !important; position: static !important;
+    width: 48px !important; height: 3px !important; margin: .7rem 0 0 0 !important;
+    border-radius: 3px !important; background: #B89555 !important;
+}
+
+/* ---------------------------------------------------------------- Kartlar ve kutular */
+.card {
+    border: 1px solid var(--utso-line) !important; border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(20, 45, 78, .05), 0 12px 28px -18px rgba(20, 45, 78, .22) !important;
+}
+.card-header { border-bottom: 1px solid var(--utso-line) !important; }
+.card-title { color: var(--utso-navy) !important; }
+.card-sm { border-top: 3px solid #B89555 !important; }
+.row-cards .card:hover { box-shadow: 0 14px 30px -16px rgba(20, 45, 78, .30) !important; }
+details.card > summary:hover .card-title { color: var(--utso-navy-2) !important; }
+
+/* Gri kutular yerine hafif mavi */
+.bg-secondary-lt, .bg-light, .bg-body-tertiary, .bg-muted-lt {
+    background-color: var(--utso-soft) !important;
+    border: 1px solid #DCE7F3;
+}
+
+/* ---------------------------------------------------------------- Tablolar */
+.table thead th {
+    background: var(--utso-soft) !important; color: var(--utso-navy) !important;
+    font-size: .74rem !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 700 !important;
+    border-bottom: 1px solid #DCE7F3 !important;
+}
+.table-hover > tbody > tr:hover > *, .card-table tbody tr:hover > *, .table-vcenter tbody tr:hover { background: #F6FAFE !important; }
+
+/* ---------------------------------------------------------------- Düğmeler, rozetler, formlar */
+.btn { border-radius: 10px !important; font-weight: 600; }
+.btn-primary { background: #1D5278 !important; border-color: #1D5278 !important; color: #fff !important; }
+.btn-primary:hover { background: #142D4E !important; border-color: #142D4E !important; }
+.btn-outline-primary { color: #1D5278 !important; border-color: #1D5278 !important; background: transparent !important; }
+.btn-outline-primary:hover { background: #1D5278 !important; color: #fff !important; }
+.badge { border-radius: 999px !important; padding: .4em .8em !important; }
+.form-control, .form-select { border: 1px solid #D5DFEA !important; border-radius: 10px !important; }
+.form-control:focus, .form-select:focus {
+    border-color: #1D5278 !important; box-shadow: 0 0 0 4px rgba(29, 82, 120, .14) !important;
+}
+.form-check-input:checked { background-color: #1D5278 !important; border-color: #1D5278 !important; }
+
+/* ---------------------------------------------------------------- Alt bilgi, kaydırma çubuğu */
+.footer { border-top: 1px solid var(--utso-line) !important; }
+::-webkit-scrollbar-thumb { background: #C3D0DF; border: 2px solid #fff; }
+::selection { background: rgba(184, 149, 85, .35); }
+
+/* ---------------------------------------------------------------- Telefon */
+@media (max-width: 768px) {
+    .page-header { padding: 1.2rem 0 1.1rem !important; margin-bottom: 1.25rem !important; }
+    .page-title { font-size: 1.35rem !important; }
+    .page-header::after { display: none; }
+}
+@media print {
+    .page-header { background: none !important; padding: 0 !important; }
+    .page-header::after { display: none; }
+    .page-title { color: #142D4E !important; }
+}
+
+/* Sayfa başlığı altındaki altın çizgi kaldırıldı */
+.page-title::after { content: none !important; display: none !important; }

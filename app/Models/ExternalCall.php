@@ -20,7 +20,8 @@ class ExternalCall extends Model
     // Çağrı olmayan sayfaları (kurum birimleri, form sayfaları) tanır
     public static function cagriDegil(?string $source, ?string $title): bool
     {
-        $t = mb_strtolower(trim((string) $title));
+        // Türkçe büyük İ ve I harfleri küçültülürken bozulmasın diye önce elle çeviriyoruz
+        $t = mb_strtolower(strtr(trim((string) $title), ['İ' => 'i', 'I' => 'ı']));
 
         foreach (['genel müdürlüğü', 'dairesi', 'daire başkanlığı', 'ilgili kişi', 'statistik programı'] as $k) {
             if (str_contains($t, $k)) {

@@ -60,6 +60,23 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->middleware("role:$tumRoller")->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('radar', [RadarController::class, 'index'])->name('admin.radar.index');
+        Route::post('radar/guncelle', [\App\Http\Controllers\Admin\CagriGuncelleController::class, 'baslat'])
+            ->middleware(['role:super-admin|yonetici|uzman', 'throttle:3,1'])
+            ->name('admin.radar.guncelle');
+        Route::get('bildirimler', [\App\Http\Controllers\Admin\BildirimController::class, 'index'])->name('admin.bildirimler');
+        Route::post('bildirimler/okundu', [\App\Http\Controllers\Admin\BildirimController::class, 'okundu'])->name('admin.bildirimler.okundu');
+        Route::get('islem-gecmisi', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])
+            ->middleware('role:super-admin|yonetici')
+            ->name('admin.islem-gecmisi');
+        Route::get('raporlar/yonetim/indir', [\App\Http\Controllers\Admin\ReportExportController::class, 'yonetim'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.export.yonetim');
+        Route::get('raporlar/proje/{project}/teknik/indir', [\App\Http\Controllers\Admin\ReportExportController::class, 'teknik'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.export.teknik');
+        Route::get('raporlar/proje/{project}/finansal/indir', [\App\Http\Controllers\Admin\ReportExportController::class, 'finansal'])
+            ->middleware('role:super-admin|yonetici|uzman|mali-idari')
+            ->name('admin.reports.export.finansal');
         Route::post('radar/{externalCall}/transfer', [RadarController::class, 'transfer'])
             ->middleware('role:super-admin|yonetici|uzman')
             ->name('admin.radar.transfer');

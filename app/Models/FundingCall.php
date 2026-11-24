@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class FundingCall extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     protected $fillable = [

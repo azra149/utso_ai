@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 
 class Task extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     public const STATUSES = ['Yapılacak', 'Devam Ediyor', 'Tamamlandı', 'Ertelendi'];

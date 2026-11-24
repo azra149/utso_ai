@@ -282,7 +282,7 @@ class ControlTowerController extends Controller
             'gostergeler'    => $gostergeler,
             'partnerler'     => $partnerler,
             'raporlar'       => $raporlar,
-                        'raporlar'       => $raporlar,
-            ]);
+            'basvurular'     => $basvurular,
+        ]);
     }
 }

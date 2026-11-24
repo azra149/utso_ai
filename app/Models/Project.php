@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     public const STAGES = [

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BudgetItem extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     // Belgenin 9. maddesindeki kontrol edilecek başlıklar
     public const CATEGORIES = [
         'Personel', 'Seyahat', 'Konaklama', 'Toplantılar', 'Eğitimler', 'Etkinlikler', 'Ekipman',

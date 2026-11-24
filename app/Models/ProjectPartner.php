@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProjectPartner extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     public const ROLES = ['Koordinatör', 'Ortak', 'İlişkili ortak', 'Hizmet sağlayıcı'];
 
     // Word'deki ortaklık iş akışı

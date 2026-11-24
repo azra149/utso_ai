@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class KnowledgeBase extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     protected $fillable = [
         'title',
         'category',

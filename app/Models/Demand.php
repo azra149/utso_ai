@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Demand extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     use HasFactory;
 
     public const STATUSES = ['Beklemede', 'Kabul', 'Ret', 'Revizyon'];

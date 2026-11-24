@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Procurement extends Model
 {
+    use \App\Models\Concerns\Loglanir;
     public const METHODS = ['Doğrudan temin', 'Pazarlık usulü', 'Açık teklif / ihale', 'Fon sağlayıcının kuralları', 'Diğer'];
 
     public const STATUSES = ['Planlandı', 'Teklif toplanıyor', 'Sözleşme / sipariş', 'Teslim edildi', 'Ödendi', 'İptal'];

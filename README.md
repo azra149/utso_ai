@@ -1,59 +1,91 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# UTSO Proje Yönetim Sistemi (UPYS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Uşak Ticaret ve Sanayi Odası Proje Departmanı için geliştirilen, Laravel tabanlı proje yönetim sistemidir.
+Fon çağrılarını izler, ihtiyaçları projeye dönüştürür ve başvurudan kapanışa kadar her adımı tek yerden yönetir.
 
-## About Laravel
+## Neler var?
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Bölüm | Ne işe yarar? |
+|---|---|
+| Çağrı Radarı | Ulusal ve AB fon çağrılarını toplar, yapay zekâ ile Türkçe özetler |
+| Çağrı Eşleştirici | Üye/ihtiyaç ile çağrıları eşleştirir |
+| İhtiyaç & Talep Havuzu | Üyelerden gelen ihtiyaçlar (Kapı 0) |
+| Fon & Çağrı Yönetimi | Takip edilen çağrıların havuzu |
+| Ön Değerlendirme (GO / NO-GO) | Karar ve onay kaydı |
+| Proje Portföyü | Proje tasarımı, kabul, uygulama, kapanış |
+| Görev & İş Paketleri, Proje Ortakları, Satın Alma | Uygulama yönetimi |
+| Risk & Sorun Kaydı | Risk puanı ve sorun takibi |
+| Yönetim Kontrol Merkezi | Gecikme, risk ve karar bekleyenlerin tek ekranı |
+| Performans Göstergeleri | Gösterge ve hedef takibi |
+| Raporlar | Yönetim, teknik ve finansal rapor (ekran, PDF, Excel) |
+| Bilgi Bankası | Proje belgeleri ve kurumsal hafıza |
+| Bildirimler | Günlük uyarı özeti (geciken işler, kapanan çağrılar, onay bekleyenler) |
+| İşlem Geçmişi | Kim, neyi, ne zaman değiştirdi |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Gereksinimler
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 veya üstü (XAMPP uygun), Composer, MySQL
+- PHP eklentileri: `mbstring`, `gd`, `zip`, `xml` (PDF ve Excel için `gd` ve `zip` açık olmalı; XAMPP'ta `php.ini` içinde `extension=gd` ve `extension=zip` satırlarının başındaki `;` kaldırılır)
+- Python 3 (çağrı toplayıcı için): `pip install requests beautifulsoup4`
 
-## Learning Laravel
+## Kurulum
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```
+composer install
+copy .env.example .env
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`.env` dosyasında veritabanı bilgilerini (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) ve yapay zekâ anahtarlarını
+(`GEMINI_API_KEY` vb.) yazın. Ayrıca çağrı toplayıcı için `collector/.env` dosyası gerekir.
 
-## Laravel Sponsors
+```
+php artisan migrate --seed
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Tarayıcıda: http://127.0.0.1:8000
 
-### Premium Partners
+İlk giriş sonrası **admin şifresini mutlaka değiştirin**:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```
+php artisan admin:sifre admin@utso.ai
+```
 
-## Contributing
+## Günlük kullanım komutları
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Komut | Ne yapar? |
+|---|---|
+| `php artisan calls:guncelle` | Çağrıları internetten toplar, aktarır, özetler (Radar'daki "Çağrıları güncelle" düğmesi de aynısını yapar) |
+| `php artisan calls:summarize --limit=40` | Özeti boş çağrılar için yapay zekâ özeti ve son başvuru tarihi üretir |
+| `php artisan uyari:gonder --zorla` | Günlük uyarı özetini hemen üretir |
+| `php artisan admin:sifre eposta` | Kullanıcı şifresini değiştirir |
+| `php artisan test` | Testleri çalıştırır |
+| `yedek.bat` | Veritabanı yedeği alır (Windows/XAMPP) |
 
-## Code of Conduct
+## Otomatik çalışma (zamanlayıcı)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sistem her gün 06:00'da çağrıları günceller, 08:00'de uyarıları hazırlar. Bunun çalışması için sunucuda
+zamanlayıcının açık olması gerekir:
 
-## Security Vulnerabilities
+- Geliştirme sırasında ayrı bir terminalde: `php artisan schedule:work`
+- Windows sunucuda: Görev Zamanlayıcı ile her dakika `php artisan schedule:run` komutunu çalıştırın.
+- Linux sunucuda crontab: `* * * * * cd /proje/yolu && php artisan schedule:run >> /dev/null 2>&1`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## .env ayarları (isteğe bağlı)
 
-## License
+```
+PYTHON_BIN=python          # Python komutu farklıysa (örn. py veya tam yol)
+UYARI_EPOSTA=false         # true yapılırsa günlük uyarılar e-posta ile de gönderilir (MAIL_ ayarları gerekir)
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Canlıya alırken
+
+- `APP_ENV=production` ve `APP_DEBUG=false` yapın.
+- Tüm API anahtarlarını yenileyin; `.env` dosyalarını kimseyle paylaşmayın, Git'e koymayın.
+- Varsayılan admin şifresini değiştirin.
+- Düzenli yedek alın.
+
+## Roller
+
+`super-admin`, `yonetici`, `uzman`, `mali-idari`, `birim`. Kayıt olan kullanıcı, yönetici rol atayana kadar yönetim alanına giremez.

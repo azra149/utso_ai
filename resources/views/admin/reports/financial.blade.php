@@ -4,6 +4,8 @@
 
 @section('actions')
     <a href="{{ route('admin.reports.financial', [$project->id, 'indir' => 'excel']) }}" class="btn btn-outline-success">Excel olarak indir</a>
+    <a href="{{ route('admin.reports.export.finansal', [$project->id, 'format' => 'pdf']) }}" class="btn btn-outline-danger">PDF indir</a>
+    <a href="{{ route('admin.reports.export.finansal', [$project->id, 'format' => 'xlsx']) }}" class="btn btn-outline-success">Excel (.xlsx) indir</a>
 @endsection
 
 @section('content')

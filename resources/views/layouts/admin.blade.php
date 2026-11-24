@@ -200,11 +200,12 @@
     </style>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3282d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='white'%3EU%3C/text%3E%3C/svg%3E">
     <link href="{{ asset('css/utso-tema.css') }}?v={{ @filemtime(public_path('css/utso-tema.css')) }}" rel="stylesheet"/>
+    <link href="{{ asset('css/utso-modern.css') }}?v={{ @filemtime(public_path('css/utso-modern.css')) }}" rel="stylesheet"/>
 </head>
 <body class="layout-fluid">
     <div class="page">
         <!-- Sidebar / Sol Menü -->
-<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="light">
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
             <div class="container-fluid">
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -395,6 +396,14 @@
                                 @endif
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.islem-gecmisi') ? 'active' : '' }}" href="{{ route('admin.islem-gecmisi') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                                </span>
+                                <span class="nav-link-title">İşlem Geçmişi</span>
+                            </a>
+                        </li>
                         @endhasanyrole
                     </ul>
                 </div>
@@ -410,6 +419,17 @@
                 </span>
                 <div class="navbar-nav flex-row order-md-last ms-auto align-items-center">
                     @auth
+                        @php
+                            try { $okunmamisBildirim = request()->user()->unreadNotifications()->count(); } catch (\Throwable $e) { $okunmamisBildirim = 0; }
+                        @endphp
+                        <div class="nav-item me-2">
+                            <a href="{{ route('admin.bildirimler') }}" class="nav-link px-2 position-relative" title="Bildirimler">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                @if($okunmamisBildirim > 0)
+                                    <span class="badge bg-red text-red-fg" style="position:absolute; top:0; right:-2px; font-size:.6rem; padding:.2em .45em;">{{ $okunmamisBildirim > 9 ? '9+' : $okunmamisBildirim }}</span>
+                                @endif
+                            </a>
+                        </div>
                         <div class="nav-item dropdown">
                             <a href="#" class="nav-link d-flex align-items-center text-decoration-none dropdown-toggle px-2 py-1 utso-user" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <div class="utso-avatar me-2">{{ strtoupper(substr(request()->user()->name ?? 'A', 0, 1)) }}</div>

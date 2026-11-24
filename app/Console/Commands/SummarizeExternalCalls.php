@@ -135,7 +135,7 @@ class SummarizeExternalCalls extends Command
             ]);
 
             $basarili++;
-            $this->line('✔ ' . mb_substr($c->title, 0, 70) . ($tarih && ! $c->wasChanged('deadline') ? '' : ($tarih ? '  [tarih: ' . $tarih . ']' : '')));
+            $this->line('✔ ' . mb_substr($c->title, 0, 70) . ($tarih ? '  [son başvuru: ' . $tarih . ']' : ''));
 
             if ($bekle > 0) {
                 sleep($bekle);
