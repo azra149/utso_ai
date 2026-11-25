@@ -17,6 +17,22 @@ class CagriGuncelleController extends Controller
         return is_file($dosya) && (time() - (int) filemtime($dosya)) < 7200;
     }
 
+    // Güncellemenin başladığı saat (örn. 05:21)
+    public static function baslangic(): string
+    {
+        $dosya = storage_path(self::KILIT);
+
+        return is_file($dosya) ? date('H:i', (int) filemtime($dosya)) : '-';
+    }
+
+    // 45 dakikadan uzun sürdüyse takılmış olabilir: kullanıcıya "sıfırla" seçeneği gösterilir
+    public static function takildi(): bool
+    {
+        $dosya = storage_path(self::KILIT);
+
+        return is_file($dosya) && (time() - (int) filemtime($dosya)) > 2700;
+    }
+
     public function baslat(): RedirectResponse
     {
         if (self::suruyor()) {
@@ -24,7 +40,7 @@ class CagriGuncelleController extends Controller
         }
 
         if (! function_exists('popen') && ! function_exists('exec')) {
-            return back()->withErrors(['guncelle' => 'Sunucu arka planda komut çalıştırmaya izin vermiyor. Terminalde şunu çalıştırın: php artisan calls:guncelle']);
+            return back()->withErrors(['guncelle' => 'Sunucu arka planda işlem başlatmaya izin vermiyor. Lütfen sistem yöneticisine bildirin.']);
         }
 
         $kilit = storage_path(self::KILIT);
@@ -50,5 +66,13 @@ class CagriGuncelleController extends Controller
         }
 
         return back()->with('success', 'Güncelleme arka planda başladı. 10-30 dakika sürebilir; bitince bu sayfayı yenileyin.');
+    }
+
+    // Takılı kalan güncelleme durumunu temizler
+    public function sifirla(): RedirectResponse
+    {
+        @unlink(storage_path(self::KILIT));
+
+        return back()->with('success', 'Güncelleme durumu sıfırlandı. İsterseniz yeniden başlatabilirsiniz.');
     }
 }

@@ -16,7 +16,13 @@
 @hasanyrole('super-admin|yonetici|uzman')
 <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
     @if($guncelleniyor)
-        <span class="text-muted small">Güncelleme arka planda sürüyor, bitince sayfayı yenileyin.</span>
+        <span class="text-muted small">Güncelleme {{ \App\Http\Controllers\Admin\CagriGuncelleController::baslangic() }} saatinde başladı ve arka planda sürüyor. Bitince sayfayı yenileyin.</span>
+        @if(\App\Http\Controllers\Admin\CagriGuncelleController::takildi())
+            <form method="POST" action="{{ route('admin.radar.guncelle.sifirla') }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-link btn-sm p-0">Takıldıysa sıfırla</button>
+            </form>
+        @endif
     @endif
     <form method="POST" action="{{ route('admin.radar.guncelle') }}" onsubmit="return confirm('Çağrılar internetten yeniden toplanacak. Bu işlem 10-30 dakika sürebilir ve arka planda çalışır. Başlatılsın mı?')">
         @csrf
@@ -63,8 +69,7 @@
 
 @if($total == 0)
     <div class="alert alert-warning">
-        Henüz çağrı verisi yok. Proje klasöründe terminalde sırayla şunları çalıştırın:
-        <code>python collector/collect_calls.py</code> ve ardından <code>php artisan calls:import</code>
+        Henüz çağrı verisi yok. Sağ üstteki <strong>Çağrıları güncelle</strong> düğmesine basın; güncelleme sürüyorsa birkaç dakika sonra sayfayı yenileyin.
     </div>
 @endif
 

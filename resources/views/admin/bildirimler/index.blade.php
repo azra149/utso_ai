@@ -11,12 +11,18 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div class="text-muted">
-        Günlük uyarı özeti her sabah hazırlanır: geciken işler, yaklaşan son başvurular ve onay bekleyen konular.
+        Yeni kayıt talepleri, geciken işler, yaklaşan son başvurular ve onay bekleyen konular burada görünür.
     </div>
-    <form method="POST" action="{{ route('admin.bildirimler.okundu') }}">
-        @csrf
-        <button type="submit" class="btn btn-outline-primary btn-sm">Tümünü okundu say</button>
-    </form>
+    <div class="d-flex gap-2">
+        <form method="POST" action="{{ route('admin.bildirimler.hazirla') }}">
+            @csrf
+            <button type="submit" class="btn btn-outline-primary btn-sm">Uyarıları yenile</button>
+        </form>
+        <form method="POST" action="{{ route('admin.bildirimler.okundu') }}">
+            @csrf
+            <button type="submit" class="btn btn-outline-primary btn-sm">Tümünü okundu say</button>
+        </form>
+    </div>
 </div>
 
 @forelse($bildirimler as $b)
@@ -37,13 +43,17 @@
                     <li>{{ $madde }}</li>
                 @endforeach
             </ul>
+            @if(! empty($veri['link']))
+                <div class="mt-3">
+                    <a href="{{ $veri['link'] }}" class="btn btn-primary btn-sm">{{ $veri['link_metin'] ?? 'Git' }}</a>
+                </div>
+            @endif
         </div>
     </div>
 @empty
     <div class="card">
         <div class="card-body text-muted">
-            Henüz bildirim yok. Uyarılar her sabah otomatik hazırlanır; hemen denemek için terminalde
-            <code>php artisan uyari:gonder --zorla</code> yazabilirsiniz.
+            Henüz bildirim yok. Yeni bir kayıt talebi geldiğinde, bir iş geciktiğinde ya da bir çağrının son başvuru tarihi yaklaştığında burada görünür.
         </div>
     </div>
 @endforelse

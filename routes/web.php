@@ -65,6 +65,10 @@ Route::middleware('auth')->group(function () {
             ->name('admin.radar.guncelle');
         Route::get('bildirimler', [\App\Http\Controllers\Admin\BildirimController::class, 'index'])->name('admin.bildirimler');
         Route::post('bildirimler/okundu', [\App\Http\Controllers\Admin\BildirimController::class, 'okundu'])->name('admin.bildirimler.okundu');
+        Route::post('bildirimler/hazirla', [\App\Http\Controllers\Admin\BildirimController::class, 'hazirla'])->name('admin.bildirimler.hazirla');
+        Route::post('radar/guncelle/sifirla', [\App\Http\Controllers\Admin\CagriGuncelleController::class, 'sifirla'])
+            ->middleware('role:super-admin|yonetici|uzman')
+            ->name('admin.radar.guncelle.sifirla');
         Route::get('islem-gecmisi', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])
             ->middleware('role:super-admin|yonetici')
             ->name('admin.islem-gecmisi');

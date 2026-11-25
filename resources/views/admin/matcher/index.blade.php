@@ -12,7 +12,7 @@
     <div class="alert alert-danger">{{ $errors->first() }}</div>
 @endif
 @if($toplam == 0)
-    <div class="alert alert-warning">Henüz çağrı verisi yok. Önce çağrı toplayıcıyı çalıştırın.</div>
+    <div class="alert alert-warning">Henüz çağrı verisi yok. Çağrı Radarı sayfasındaki <strong>Çağrıları güncelle</strong> düğmesine basarak verileri hazırlayın.</div>
 @endif
 
 <div class="card mb-3">

@@ -57,11 +57,21 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        User::create([
+        $kayit = User::create([
             'name' => $data['name'],
             'email' => mb_strtolower($data['email']),
             'password' => $data['password'], // User modelindeki 'hashed' ayarı şifreler
         ]);
+
+        // Yöneticilere "yeni kayıt talebi" bildirimi düş (başarısız olsa bile kayıt tamamlanır)
+        try {
+            \Illuminate\Support\Facades\Notification::send(
+                User::role(['super-admin', 'yonetici'])->get(),
+                new \App\Notifications\YeniKayitTalebi($kayit->name, $kayit->email)
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('login')->with(
             'status',
