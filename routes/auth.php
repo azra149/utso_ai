@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
 
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
+    // (devre dışı) Route::get('login', [AuthenticatedSessionController::class, 'create'])
+        // (devre dışı) ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    // (devre dışı) Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

@@ -87,6 +87,14 @@
                                 @if(! $mevcut) <span class="badge bg-red text-red-fg">Onay bekliyor</span> @endif
                             </div>
                             <div class="text-muted small">{{ $u->email }}</div>
+                            @unless($kilitli)
+                                <div class="d-flex flex-wrap gap-1 mt-2" style="min-width:300px; max-width:460px;">
+                                    <input type="text" name="name" form="guncelle-{{ $u->id }}" value="{{ $u->name }}"
+                                           class="form-control form-control-sm" style="flex:1 1 140px;" placeholder="Ad Soyad" required>
+                                    <input type="email" name="email" form="guncelle-{{ $u->id }}" value="{{ $u->email }}"
+                                           class="form-control form-control-sm" style="flex:1 1 200px;" placeholder="E-posta" required>
+                                </div>
+                            @endunless
                         </td>
                         <td>{{ $u->created_at?->format('d.m.Y') }}</td>
 

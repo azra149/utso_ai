@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -54,12 +56,25 @@ class UserController extends Controller
             'role'     => ['required', Rule::in(array_keys($roller))],
         ]);
 
-        $user = User::create([
-            'name'     => $data['name'],
-            'email'    => mb_strtolower($data['email']),
-            'password' => $data['password'],
-        ]);
-        $user->assignRole($data['role']);
+        try {
+            $user = DB::transaction(function () use ($data) {
+                // Rol veritabanında yoksa (örn. veritabanı sıfırlandıysa) oluştur
+                Role::findOrCreate($data['role'], 'web');
+
+                $user = User::create([
+                    'name'     => $data['name'],
+                    'email'    => mb_strtolower($data['email']),
+                    'password' => $data['password'],
+                ]);
+                $user->assignRole($data['role']);
+
+                return $user;
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->withErrors(['user' => 'Kullanıcı eklenemedi: ' . mb_substr($e->getMessage(), 0, 200)]);
+        }
 
         return redirect()->route('admin.users.index')->with('success', "{$user->name} eklendi.");
     }
@@ -73,6 +88,8 @@ class UserController extends Controller
         $roller = $this->assignableRoles();
 
         $data = $request->validate([
+            'name'     => ['nullable', 'string', 'max:255'],
+            'email'    => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'role'     => ['nullable', Rule::in(array_keys($roller))],
             'password' => ['nullable', Password::min(8)],
         ]);
@@ -82,11 +99,28 @@ class UserController extends Controller
             $data['role'] = $user->getRoleNames()->first();
         }
 
-        $user->syncRoles(! empty($data['role']) ? [$data['role']] : []);
+        try {
+            if (! empty($data['role'])) {
+                Role::findOrCreate($data['role'], 'web');
+            }
+            $user->syncRoles(! empty($data['role']) ? [$data['role']] : []);
 
-        if (! empty($data['password'])) {
-            $user->password = $data['password'];
-            $user->save();
+            if (! empty($data['name'])) {
+                $user->name = $data['name'];
+            }
+            if (! empty($data['email'])) {
+                $user->email = mb_strtolower($data['email']);
+            }
+            if (! empty($data['password'])) {
+                $user->password = $data['password'];
+            }
+            if ($user->isDirty()) {
+                $user->save();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['user' => 'Kullanıcı güncellenemedi: ' . mb_substr($e->getMessage(), 0, 200)]);
         }
 
         return redirect()->route('admin.users.index')->with('success', "{$user->name} güncellendi.");
