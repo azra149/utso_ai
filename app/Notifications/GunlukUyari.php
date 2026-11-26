@@ -14,7 +14,7 @@ class GunlukUyari extends Notification
     public function via($notifiable): array
     {
         // .env içinde UYARI_EPOSTA=true yazılırsa e-posta da gönderilir
-        $eposta = filter_var(env('UYARI_EPOSTA', false), FILTER_VALIDATE_BOOLEAN);
+        $eposta = filter_var(config('services.uyari_eposta'), FILTER_VALIDATE_BOOLEAN);
 
         return $eposta ? ['database', 'mail'] : ['database'];
     }

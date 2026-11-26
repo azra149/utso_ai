@@ -21,6 +21,10 @@ return [
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
+    // Uygulama ayarları (config:cache açıkken de çalışsın diye .env buradan okunur)
+    'uyari_eposta' => filter_var(env('UYARI_EPOSTA', false), FILTER_VALIDATE_BOOLEAN),
+    'php_bin'      => env('PHP_BIN'),
+    'python_bin'   => env('PYTHON_BIN', 'python'),
     'gemini' => [
         'key'   => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),

@@ -5,6 +5,12 @@
 
 @section('content')
 
+@if(! empty($veriSorunu))
+    <div class="alert alert-warning">
+        Bildirimleriniz şu an görüntülenemiyor. Lütfen birkaç dakika sonra sayfayı yenileyin; sorun sürerse Proje Departmanına bildirin.
+    </div>
+@endif
+
 <div class="card mb-3">
     <div class="card-body">
         <p class="mb-0" style="font-size: 1.05rem;">

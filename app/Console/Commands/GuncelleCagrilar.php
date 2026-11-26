@@ -24,7 +24,7 @@ class GuncelleCagrilar extends Command
 
         try {
             if (! $this->option('atla-toplama')) {
-                $python = env('PYTHON_BIN', 'python');
+                $python = config('services.python_bin');
                 $komut = [$python, base_path('collector/collect_calls.py')];
 
                 foreach ((array) $this->option('kaynak') as $kaynak) {

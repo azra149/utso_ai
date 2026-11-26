@@ -22,6 +22,13 @@ class BildirimController extends Controller
 
         $bildirimler = $kullanici->notifications()->paginate(20);
 
+        // WhatsApp gibi: sayfada gösterilen okunmamışları, sayfa açılınca okundu yap
+        // (bu ziyarette "Yeni" etiketi görünür kalır, zil sayısı hemen düşer)
+        $yeniIdler = $bildirimler->getCollection()->whereNull('read_at')->pluck('id');
+        if ($yeniIdler->isNotEmpty()) {
+            $kullanici->unreadNotifications()->whereIn('id', $yeniIdler)->update(['read_at' => now()]);
+        }
+
         return view('admin.bildirimler.index', compact('bildirimler'));
     }
 

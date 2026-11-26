@@ -14,7 +14,7 @@ class YeniIhtiyacBildirimi extends Notification
 
     public function via($notifiable): array
     {
-        $eposta = filter_var(env('UYARI_EPOSTA', false), FILTER_VALIDATE_BOOLEAN);
+        $eposta = filter_var(config('services.uyari_eposta'), FILTER_VALIDATE_BOOLEAN);
 
         return $eposta ? ['database', 'mail'] : ['database'];
     }

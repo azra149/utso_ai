@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --navy:#0c2340; --navy-2:#15375f; --red:#b3282d; --gold:#c8a24a; --text:#1b2735; --muted:#5f6b7a; --line:#d3dae5; }
+        :root { --navy:#142D4E; --navy-2:#1D5278; --red:#B89555; --gold:#B89555; --text:#1b2735; --muted:#5f6b7a; --line:#d3dae5; }
         * { box-sizing: border-box; }
-        body { margin:0; font-family:'Source Sans 3','Segoe UI',system-ui,sans-serif; color:var(--text); background:#f7f8fb; }
+        body { margin:0; font-family:'Source Sans 3','Segoe UI',system-ui,sans-serif; color:var(--text); background:#ffffff; }
         .hata { min-height:100vh; display:grid; place-items:center; padding:1.5rem; }
         .kutu { width:100%; max-width:520px; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 18px 40px -20px rgba(12,35,64,.35); }
         .kutu-ust { background:var(--navy); color:#fff; padding:1.1rem 1.5rem; display:flex; align-items:center; gap:.8rem; border-bottom:5px solid var(--red); }

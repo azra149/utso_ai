@@ -119,7 +119,9 @@ class UyariServisi
         }
 
         // Üyelerden gelen, henüz incelenmemiş ihtiyaç bildirimleri
-        $uyeBekleyen = \App\Models\Demand::whereNotNull('user_id')->where('status', 'Beklemede')->count();
+        $uyeBekleyen = \Illuminate\Support\Facades\Schema::hasColumn('demands', 'user_id')
+            ? \App\Models\Demand::whereNotNull('user_id')->where('status', 'Beklemede')->count()
+            : 0;
         if ($uyeBekleyen > 0) {
             $maddeler[] = "{$uyeBekleyen} üye ihtiyaç bildirimi incelemenizi bekliyor (İhtiyaç & Talep Havuzu).";
         }

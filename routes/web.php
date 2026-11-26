@@ -208,7 +208,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Üye paneli: hesap açan herkes (onay gerekmez); yalnızca kendi bildirimleri ve çağrı eşleştirici
-    Route::prefix('uye')->middleware('role:uye')->name('uye.')->group(function () {
+    Route::prefix('uye')->middleware(['role:uye', \App\Http\Middleware\UyeSemaOnar::class])->name('uye.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Uye\PanelController::class, 'index'])->name('panel');
         Route::resource('ihtiyac', \App\Http\Controllers\Uye\IhtiyacController::class)
             ->parameters(['ihtiyac' => 'demand'])

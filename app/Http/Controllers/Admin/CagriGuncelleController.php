@@ -49,7 +49,7 @@ class CagriGuncelleController extends Controller
         }
         file_put_contents($kilit, now()->toDateTimeString());
 
-        $php = escapeshellarg((string) env('PHP_BIN', PHP_BINARY));
+        $php = escapeshellarg((string) config('services.php_bin') ?: PHP_BINARY);
         $artisan = escapeshellarg(base_path('artisan'));
 
         try {
