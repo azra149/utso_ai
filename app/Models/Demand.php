@@ -12,7 +12,16 @@ class Demand extends Model
 
     public const STATUSES = ['Beklemede', 'Kabul', 'Ret', 'Revizyon'];
 
+    // Üyenin göreceği sade durum adları: [yazı, rozet rengi]
+    public const UYE_DURUM = [
+        'Beklemede' => ['İnceleniyor', 'bg-blue-lt'],
+        'Kabul'     => ['Kabul edildi', 'bg-green-lt'],
+        'Ret'       => ['Uygun bulunmadı', 'bg-red-lt'],
+        'Revizyon'  => ['Ek bilgi bekleniyor', 'bg-yellow-lt'],
+    ];
+
     protected $fillable = [
+        'user_id',
         'title',
         'source',
         'sector',
@@ -36,6 +45,17 @@ class Demand extends Model
     public function evaluations()
     {
         return $this->hasMany(Evaluation::class);
+    }
+
+    // Bildirimi yapan üye (personelin girdiği kayıtlarda boştur)
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function uyeDurumu(): array
+    {
+        return self::UYE_DURUM[$this->status] ?? [$this->status, 'bg-secondary-lt'];
     }
 
     // Kural tabanlı öncelik puanı önerisi (yönetici kararda değiştirebilir)

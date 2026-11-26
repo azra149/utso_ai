@@ -118,6 +118,12 @@ class UyariServisi
             $maddeler[] = "{$risk} yüksek puanlı açık risk var.";
         }
 
+        // Üyelerden gelen, henüz incelenmemiş ihtiyaç bildirimleri
+        $uyeBekleyen = \App\Models\Demand::whereNotNull('user_id')->where('status', 'Beklemede')->count();
+        if ($uyeBekleyen > 0) {
+            $maddeler[] = "{$uyeBekleyen} üye ihtiyaç bildirimi incelemenizi bekliyor (İhtiyaç & Talep Havuzu).";
+        }
+
         // 6) Sadece yönetici ve süper yöneticiye: onay bekleyenler ve rol bekleyen kullanıcılar
         if ($kullanici->hasAnyRole(['super-admin', 'yonetici'])) {
             $karar = Evaluation::where('approval_status', 'Onay Bekliyor')->count()

@@ -48,7 +48,9 @@ Route::middleware('guest')->group(function () {
 // Giriş yapmış kullanıcılar
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn () => redirect()->route(
+        auth()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim']) ? 'admin.dashboard' : 'uye.panel'
+    ))->name('dashboard');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -203,6 +205,18 @@ Route::middleware('auth')->group(function () {
         });
         Route::get('projects/export/csv', [ProjectController::class, 'exportCsv'])
             ->name('admin.projects.export.csv');
+    });
+
+    // Üye paneli: hesap açan herkes (onay gerekmez); yalnızca kendi bildirimleri ve çağrı eşleştirici
+    Route::prefix('uye')->middleware('role:uye')->name('uye.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Uye\PanelController::class, 'index'])->name('panel');
+        Route::resource('ihtiyac', \App\Http\Controllers\Uye\IhtiyacController::class)
+            ->parameters(['ihtiyac' => 'demand'])
+            ->except(['show']);
+        Route::get('eslestirici', [\App\Http\Controllers\Admin\MatcherController::class, 'index'])->name('eslestirici.index');
+        Route::post('eslestirici', [\App\Http\Controllers\Admin\MatcherController::class, 'match'])
+            ->middleware('throttle:10,1')
+            ->name('eslestirici.match');
     });
 
     // Kullanıcı yönetimi: sadece yönetici ve süper yönetici

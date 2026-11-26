@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(request()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim']) ? 'layouts.admin' : 'layouts.uye')
 
 @section('title', 'Profilim - UTSO')
 @section('header', 'Profilim')

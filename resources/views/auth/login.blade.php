@@ -47,6 +47,6 @@
 
     <p style="text-align:center; margin-top:1.5rem; color:#5f6b7a; font-size:.92rem;">
         Hesabınız yok mu?
-        <a href="{{ route('register') }}">Kayıt talebi oluşturun</a>
+        <a href="{{ route('register') }}">Üye olun</a>
     </p>
 </x-guest-layout>

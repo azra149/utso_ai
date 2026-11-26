@@ -12,7 +12,7 @@ class MatcherController extends Controller
 {
     public function index()
     {
-        return view('admin.matcher.index', [
+        return view(request()->routeIs('uye.*') ? 'uye.eslestirici' : 'admin.matcher.index', [
             'problem'  => '',
             'sonuclar' => null,
             'uyari'    => null,
@@ -85,7 +85,7 @@ class MatcherController extends Controller
             }
         }
 
-        return view('admin.matcher.index', [
+        return view(request()->routeIs('uye.*') ? 'uye.eslestirici' : 'admin.matcher.index', [
             'problem'  => $problem,
             'sonuclar' => $sonuclar,
             'uyari'    => $uyari,

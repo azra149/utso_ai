@@ -5,6 +5,7 @@ namespace App\Notifications;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+// Yeni bir üye hesap oluşturduğunda yöneticilere bilgi verir (onay gerekmez)
 class YeniKayitTalebi extends Notification
 {
     public function __construct(public string $ad, public string $eposta)
@@ -21,9 +22,9 @@ class YeniKayitTalebi extends Notification
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('UTSO Proje Yönetim Sistemi: Yeni kayıt talebi')
+            ->subject('UTSO Proje Yönetim Sistemi: Yeni üye kaydı')
             ->greeting('Merhaba ' . $notifiable->name . ',')
-            ->line("{$this->ad} ({$this->eposta}) sisteme kayıt oldu ve rol atanmasını bekliyor.")
+            ->line("{$this->ad} ({$this->eposta}) sisteme üye olarak kaydoldu.")
             ->action('Kullanıcılar sayfası', url('/admin/users'));
     }
 
@@ -31,8 +32,8 @@ class YeniKayitTalebi extends Notification
     {
         return [
             'tur'        => 'kayit',
-            'baslik'     => 'Yeni kayıt talebi',
-            'maddeler'   => ["{$this->ad} ({$this->eposta}) sisteme kayıt oldu ve rol atanmasını bekliyor."],
+            'baslik'     => 'Yeni üye kaydı',
+            'maddeler'   => ["{$this->ad} ({$this->eposta}) sisteme üye olarak kaydoldu."],
             'link'       => route('admin.users.index', [], false),
             'link_metin' => 'Kullanıcılar sayfasına git',
             'tarih'      => now()->toDateString(),

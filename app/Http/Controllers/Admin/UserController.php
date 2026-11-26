@@ -18,6 +18,7 @@ class UserController extends Controller
         'uzman'       => 'Proje Uzmanı',
         'mali-idari'  => 'Mali / İdari',
         'birim'       => 'Birim Temsilcisi',
+        'uye'         => 'Üye (Misafir)',
     ];
 
     // Süper yönetici rolünü sadece süper yönetici verebilir
