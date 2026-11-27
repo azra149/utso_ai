@@ -19,9 +19,18 @@ class LlmService
      * Talimatı gönderir, cevabı JSON olarak çözüp dizi döndürür.
      * Hiçbir sağlayıcı geçerli bir cevap vermezse null döner.
      */
-    public function json(string $prompt): ?array
+    public function json(string $prompt, ?callable $gecerli = null): ?array
     {
-        foreach (['ollama', 'gemini', 'yedek'] as $saglayici) {
+        // Sıra .env içindeki LLM_SIRA ile değiştirilebilir (varsayılan: gemini, yedek, ollama)
+        $sira = array_values(array_intersect(
+            array_map('trim', explode(',', (string) config('services.llm_sira', 'gemini,yedek,ollama'))),
+            ['ollama', 'gemini', 'yedek']
+        ));
+        if (! $sira) {
+            $sira = ['gemini', 'yedek', 'ollama'];
+        }
+
+        foreach ($sira as $saglayici) {
             $this->sonModel = null;
 
             $metin = $this->{$saglayici}($prompt);
@@ -30,7 +39,8 @@ class LlmService
             }
 
             $sonuc = $this->jsonCikar($metin);
-            if (! empty($sonuc)) {
+            // Cevap boş ya da yetersizse (örn. çok kısa özet) sıradaki sağlayıcı denenir
+            if (! empty($sonuc) && ($gecerli === null || $gecerli($sonuc))) {
                 return $sonuc;
             }
 
@@ -118,6 +128,9 @@ class LlmService
 
             $modeller = array_values(array_unique(array_filter([
                 config('services.gemini.model'),
+                // Ücretsiz kota her modelde ayrı sayılır: biri dolunca sıradaki denenir
+                'gemini-3.5-flash-lite',
+                'gemini-3.1-flash-lite',
                 'gemini-3.8-flash',
                 'gemini-flash-latest',
             ])));

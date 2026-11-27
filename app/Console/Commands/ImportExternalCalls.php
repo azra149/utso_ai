@@ -48,7 +48,7 @@ class ImportExternalCalls extends Command
                     'ai_keywords'    => ! empty($it['ai_keywords']) ? implode(', ', $it['ai_keywords']) : $onceki?->ai_keywords,
                     'support_amount' => $it['support_amount'] ?? $onceki?->support_amount,
                     'eligible'       => $it['eligible'] ?? $onceki?->eligible,
-                    'deadline'       => $it['deadline'] ?? null,
+                    'deadline'       => $it['deadline'] ?? $onceki?->deadline,
                     'published_at'   => $it['published_at'] ?? null,
                     'fetched_at'     => $it['fetched_at'] ?? now(),
                 ]

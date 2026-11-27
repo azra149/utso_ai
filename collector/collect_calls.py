@@ -238,6 +238,11 @@ def pdf_text(url, max_chars=6000):
         return ""
 
 
+# Kısa olsa bile atılmaması gereken satırlar (ör. "Son başvuru: 27.11.2026" yalnızca 3 kelime)
+ONEMLI_SATIR = re.compile(
+    r"başvuru|son\s+tarih|bitiş|kapanış|deadline|bütçe|tutar|destek|\b20\d{2}\b|\d{1,2}\s*[./]\s*\d{1,2}\s*[./]\s*\d{2,4}")
+
+
 def fetch_detail(url, min_words=0):
     """Sayfanın ana metnini ve (varsa) 'Tarih: ..' yayın tarihini döndürür."""
     soup = get_soup(url)
@@ -265,7 +270,8 @@ def fetch_detail(url, min_words=0):
         text = text[text.index(h1_text):]
     text = text.split("PAYLAŞ")[0]
     if min_words:
-        text = "\n".join(l for l in text.splitlines() if len(l.split()) >= min_words)
+        text = "\n".join(l for l in text.splitlines()
+                         if len(l.split()) >= min_words or ONEMLI_SATIR.search(tr_lower(l)))
     text = re.sub(r"\n{2,}", "\n", text)[:9000]
     for link in pdf_links[:2]:  # en fazla 2 PDF eki
         extra = pdf_text(link)
