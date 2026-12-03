@@ -118,6 +118,8 @@
                         <td>
                             <div class="btn-list flex-nowrap">
                                 <a href="{{ route('admin.projects.design', $project->id) }}" class="btn btn-sm btn-outline-secondary">Tasarım</a>
+                                <a href="{{ route('admin.projects.memory', $project->id) }}" class="btn btn-sm btn-outline-secondary">Hafıza</a>
+                                                                <a href="{{ route('admin.projects.contracts', $project->id) }}" class="btn btn-sm btn-outline-secondary">Sözleşme</a>
                                         @hasanyrole('super-admin|yonetici|uzman')
                                 <a href="{{ route('admin.projects.assistant', $project->id) }}" class="btn btn-sm btn-outline-primary">🤖 Asistan</a>
                                 @endhasanyrole

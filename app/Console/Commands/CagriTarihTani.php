@@ -9,7 +9,8 @@ class CagriTarihTani extends Command
 {
     protected $signature = 'calls:tarih-tani
                             {--kaynak= : Sadece bu kaynak (adının bir kısmı yeter)}
-                            {--limit=15 : Kaç çağrının ayrıntısı yazılsın}';
+                            {--limit=15 : Kaç çağrının ayrıntısı yazılsın}
+                            {--yok : Metinde tarih bulunmayan çağrıların başlığını ve metin başlangıcını da yaz}';
 
     protected $description = 'Son başvuru tarihi boş çağrılarda sayfa metninde tarih var mı yok mu, varsa nasıl yazılmış gösterir';
 
@@ -91,6 +92,25 @@ class CagriTarihTani extends Command
             }
             if (++$gosterilen >= $limit) {
                 break;
+            }
+        }
+
+        // Metinde hiç tarih olmayanlar: sayfada ne yazdığını görmek için metnin başı
+        if ($this->option('yok')) {
+            $this->newLine();
+            $this->info('--- Metninde hiç tarih bulunmayan çağrılar (metnin ilk 220 karakteri) ---');
+            $gosterilen = 0;
+            foreach ($ornekler as [$c, $tur]) {
+                if ($tur === 'var') {
+                    continue;
+                }
+                $this->newLine();
+                $this->line('• [' . $c->source . '] ' . mb_substr((string) $c->title, 0, 80) . '  (' . ($tur === 'kisa' ? 'metin kısa' : 'tarih yok') . ')');
+                $this->line('  ' . $c->url);
+                $this->line('    ' . mb_substr(preg_replace('/\s+/u', ' ', (string) $c->raw_content), 0, 220));
+                if (++$gosterilen >= $limit) {
+                    break;
+                }
             }
         }
 

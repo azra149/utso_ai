@@ -19,7 +19,7 @@ class ProjectFileController extends Controller
 {
     public function index(Project $project)
     {
-        $belgeler = KnowledgeBase::with('task')
+        $belgeler = KnowledgeBase::with('task.workPackage')
             ->where('project_id', $project->id)
             ->orderByDesc('doc_date')
             ->orderByDesc('id')
@@ -27,7 +27,7 @@ class ProjectFileController extends Controller
             ->groupBy('folder');
 
         $klasorler = ProjectFolders::KLASORLER;
-        $gorevler = Task::where('project_id', $project->id)->orderBy('title')->get(['id', 'title']);
+        $gorevler = Task::with('workPackage:id,code')->where('project_id', $project->id)->orderBy('title')->get(['id', 'title', 'work_package_id']);
         $dolu = collect(array_keys($klasorler))->filter(fn ($kod) => $belgeler->has($kod))->count();
 
         return view('admin.projects.file', compact('project', 'belgeler', 'klasorler', 'gorevler', 'dolu'));

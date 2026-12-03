@@ -55,6 +55,10 @@
         <label class="form-label">Sorumlu Personel</label>
         <input type="text" class="form-control" name="responsible" value="{{ $v('responsible') }}">
     </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Sorumlu Birim</label>
+        <input type="text" class="form-control" name="unit" value="{{ $v('unit') }}" placeholder="Örn: Proje Departmanı, Dış Ticaret Birimi">
+    </div>
         <div class="col-12"><hr><h4 class="mb-3">Raporlama Takvimi</h4></div>
     <div class="col-md-4 mb-3">
         <label class="form-label">Raporlama Sıklığı</label>
@@ -68,6 +72,14 @@
     <div class="col-md-4 mb-3">
         <label class="form-label">Bir Sonraki Rapor Tarihi</label>
         <input type="date" class="form-control" name="next_report_date" value="{{ $v('next_report_date') }}">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Ara Rapor Tarihi</label>
+        <input type="date" class="form-control" name="interim_report_date" value="{{ $v('interim_report_date') }}">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Nihai Rapor Tarihi</label>
+        <input type="date" class="form-control" name="final_report_date" value="{{ $v('final_report_date') }}">
     </div>
     <div class="col-md-4 mb-3">
         <label class="form-label">Rapor Notu</label>

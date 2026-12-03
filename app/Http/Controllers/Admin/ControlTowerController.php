@@ -237,19 +237,19 @@ class ControlTowerController extends Controller
             ->get();
 
         // 10) Raporlama takvimi (45 gün)
-        $raporlar = Project::whereNotNull('next_report_date')
-            ->whereNotIn('stage', ['Tamamlandı', 'Red', 'Fikir'])
-            ->orderBy('next_report_date')
+        $raporlar = Project::whereNotIn('stage', ['Tamamlandı', 'Red', 'Fikir'])
             ->get()
+            ->filter(fn ($p) => $p->raporTarihi() !== null)
             ->map(fn ($p) => [
                 'id'     => $p->id,
                 'baslik' => $p->title,
                 'sikli'  => $p->report_frequency,
                 'not'    => $p->report_note,
-                'tarih'  => Carbon::parse($p->next_report_date)->format('d.m.Y'),
-                'kalan'  => $gun($p->next_report_date),
+                'tarih'  => Carbon::parse($p->raporTarihi())->format('d.m.Y'),
+                'kalan'  => $gun($p->raporTarihi()),
             ])
             ->filter(fn ($x) => $x['kalan'] <= 45)
+            ->sortBy('kalan')
             ->values();
                     // 11) Başvuru takibi: başvurulmuş, değerlendirmede veya açıklama talebi gelmiş projeler
         $basvurular = Project::whereIn('stage', ['Başvuruldu', 'Değerlendirmede', 'Revizyon / Açıklama Talebi'])

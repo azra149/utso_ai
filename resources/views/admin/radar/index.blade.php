@@ -93,17 +93,15 @@
                     </div>
 
                     <h3 class="card-title mb-2">{{ $call->title }}</h3>
-
+                    @if($call->published_at)
+                        <div class="text-muted small mb-1">Yayın / başlangıç: {{ \Carbon\Carbon::parse($call->published_at)->format('d.m.Y') }}</div>
+                    @else
+                        <div class="text-muted small mb-1">Başlangıç tarihi: belirtilmemiş</div>
+                    @endif
                     <div class="small mb-3">
                         @if($call->deadline)
                             <strong>Son başvuru:</strong> {{ \Carbon\Carbon::parse($call->deadline)->format('d.m.Y') }}
-                            @if($kalan < 0)
-                                <span class="text-danger">(süresi geçti)</span>
-                            @elseif($kalan <= 7)
-                                <span class="text-danger fw-bold">({{ $kalan }} gün kaldı)</span>
-                            @else
-                                <span class="text-muted">({{ $kalan }} gün kaldı)</span>
-                            @endif
+                            {!! \App\Support\KalanGun::rozet($call->deadline) !!}
                         @else
                             <span class="text-muted">Sürekli açık veya dönemsel (tarih belirtilmemiş)</span>
                         @endif

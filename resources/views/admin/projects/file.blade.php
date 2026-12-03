@@ -18,7 +18,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="fw-bold fs-3">{{ $project->title }}</div>
-                        <div class="text-muted">Her belge: Proje → Faaliyet → Belge Türü (klasör) → Tarih düzeninde kaydedilir.</div>
+                        <div class="text-muted">Her belge: Proje → İş Paketi → Faaliyet → Belge Türü (klasör) → Tarih düzeninde kaydedilir.</div>
                     </div>
                     <div class="text-end">
                         <div class="fs-2 fw-bold">{{ $dolu }} / {{ count($klasorler) }}</div>
@@ -53,6 +53,7 @@
                             <div class="fw-bold">{{ $b->title }}</div>
                             <div class="text-muted small">
                                 {{ $b->doc_date ? $b->doc_date->format('d.m.Y') : '-' }}
+                                @if($b->task && $b->task->workPackage) · İş Paketi: {{ $b->task->workPackage->code }} @endif
                                 @if($b->task) · Faaliyet: {{ $b->task->title }} @endif
                                 · {{ $b->author }}
                             </div>
@@ -98,7 +99,7 @@
                                 <select name="task_id" class="form-select">
                                     <option value="">Seçilmedi</option>
                                     @foreach($gorevler as $g)
-                                        <option value="{{ $g->id }}">{{ \Illuminate\Support\Str::limit($g->title, 60) }}</option>
+             <option value="{{ $g->id }}">{{ $g->workPackage ? '[' . $g->workPackage->code . '] ' : '' }}{{ \Illuminate\Support\Str::limit($g->title, 60) }}</option>
                                     @endforeach
                                 </select>
                             </div>

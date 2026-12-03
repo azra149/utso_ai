@@ -126,7 +126,71 @@ class Gates
 
         return null;
     }
+    // Kapı 6 için: projede açık kalan yükümlülükleri listeler (engellemez, uyarır).
+    public static function kapanisUyarilari(Project $p): array
+    {
+        $u = [];
 
+        $acik = $p->tasks()->where('status', '!=', 'Tamamlandı')->count();
+        if ($acik > 0) {
+            $u[] = $acik . ' faaliyet henüz tamamlanmadı.';
+        }
+
+        $teslimsiz = $p->tasks()
+            ->whereNotNull('deliverable')->where('deliverable', '!=', '')
+            ->whereNotIn('deliverable_status', ['Teslim edildi', 'Onaylandı'])
+            ->count();
+        if ($teslimsiz > 0) {
+            $u[] = $teslimsiz . ' çıktı teslim edilmemiş veya onaylanmamış.';
+        }
+
+        $geride = $p->tasks()->where('indicator_target', '>', 0)->get()
+            ->filter(fn ($g) => (float) $g->indicator_actual < (float) $g->indicator_target)
+            ->count();
+        if ($geride > 0) {
+            $u[] = $geride . ' göstergede hedefe ulaşılmamış.';
+        }
+
+        $acikRisk = Risk::where('project_id', $p->id)->where('status', '!=', 'Kapandı')->count();
+        if ($acikRisk > 0) {
+            $u[] = $acikRisk . ' risk veya sorun kaydı hâlâ açık.';
+        }
+
+        $bekleyen = \App\Models\BudgetPayment::where('project_id', $p->id)->where('status', 'Bekliyor')->count();
+        if ($bekleyen > 0) {
+            $u[] = $bekleyen . ' ödeme kaydı "Bekliyor" durumunda.';
+        }
+
+        $satinAlma = \App\Models\Procurement::where('project_id', $p->id)
+            ->whereNotIn('status', ['Teslim edildi', 'Ödendi', 'İptal'])
+            ->count();
+        if ($satinAlma > 0) {
+            $u[] = $satinAlma . ' satın alma henüz kapanmamış.';
+        }
+
+        $belgesiz = ProjectPartner::where('project_id', $p->id)
+            ->where('status', '!=', 'Ayrıldı')
+            ->where(function ($q) {
+                $q->whereNull('documents_status')->orWhere('documents_status', '!=', 'Tamam');
+            })->count();
+        if ($belgesiz > 0) {
+            $u[] = $belgesiz . ' ortağın belgeleri tamamlanmamış.';
+        }
+        $hafiza = \App\Models\ProjectMemory::where('project_id', $p->id)->first();
+        if (! $hafiza || blank(trim((string) $hafiza->lessons))) {
+            $u[] = 'Proje Hafıza Kartı\'nda öğrenilen dersler yazılmamış.';
+        }
+                $sozlesme = \App\Models\ProjectContract::where('project_id', $p->id)->get();
+        if ($sozlesme->isEmpty()) {
+            $u[] = 'Sözleşme Takibi sayfasında kayıtlı sözleşme yok.';
+        } else {
+            $kapanmamis = $sozlesme->whereIn('status', ['İmzalandı', 'Yürürlükte'])->count();
+            if ($kapanmamis > 0) {
+                $u[] = $kapanmamis . ' sözleşme kaydı "Tamamlandı" olarak işaretlenmemiş.';
+            }
+        }
+        return $u;
+    }
     // Maddelerin yanında gösterilen sistem ipuçları. Karar yine insanındır.
     public static function ipuclari(Project $p, string $gate): array
     {

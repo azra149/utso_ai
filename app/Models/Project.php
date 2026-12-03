@@ -27,7 +27,8 @@ class Project extends Model
         'evaluation_id', 'funding_call_id',
         'application_no', 'application_date', 'expected_result_date', 'info_request', 'next_action', 'responsible',
                 'methodology', 'management_plan', 'communication_plan', 'milestones',
-        'report_frequency', 'next_report_date', 'report_note',
+        'report_frequency', 'next_report_date', 'interim_report_date', 'final_report_date', 'report_note',
+                'unit',
         'problem', 'need', 'general_objective', 'specific_objectives', 'target_group',
         'expected_outputs', 'expected_results', 'indicators', 'expected_impact',
         'stakeholders', 'assumptions', 'sustainability_plan', 'dissemination_plan', 'visibility_plan',
@@ -70,5 +71,27 @@ class Project extends Model
     public function fundingCall()
     {
         return $this->belongsTo(FundingCall::class);
+    }
+
+    // Ara rapor / nihai rapor / sonraki rapor arasından, bugüne en yakın (yaklaşan) tarih.
+    // Yaklaşan yoksa en son geçmiş tarih döner. Hiçbiri yoksa null.
+    public function raporTarihi(): ?string
+    {
+        $bugun = now()->startOfDay();
+        $yaklasan = null;
+        $gecmis = null;
+
+        foreach (array_filter([$this->next_report_date, $this->interim_report_date, $this->final_report_date]) as $t) {
+            $c = \Illuminate\Support\Carbon::parse($t)->startOfDay();
+            if ($c->gte($bugun)) {
+                $yaklasan = ($yaklasan === null || $c->lt($yaklasan)) ? $c : $yaklasan;
+            } else {
+                $gecmis = ($gecmis === null || $c->gt($gecmis)) ? $c : $gecmis;
+            }
+        }
+
+        $sec = $yaklasan ?? $gecmis;
+
+        return $sec ? $sec->toDateString() : null;
     }
 }

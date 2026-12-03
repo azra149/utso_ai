@@ -36,8 +36,11 @@ class StoreProjectRequest extends FormRequest
             'info_request'         => 'nullable|string',
             'next_action'          => 'nullable|string',
             'responsible'          => 'nullable|string|max:255',
+            'unit'                 => 'nullable|string|max:255',
                         'report_frequency'     => 'nullable|string|max:50',
             'next_report_date'     => 'nullable|date',
+            'interim_report_date'  => 'nullable|date',
+            'final_report_date'    => 'nullable|date',
             'report_note'          => 'nullable|string|max:1000',
         ];
     }

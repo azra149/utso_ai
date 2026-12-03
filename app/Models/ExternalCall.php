@@ -29,6 +29,19 @@ class ExternalCall extends Model
             }
         }
 
+        // TKDK sitesinde haber/duyuru çok: yalnızca "çağrı ilanı" başlıklılar çağrıdır
+        // (eğitim, ödeme haberi, başvuru listeleri, süre duyuruları, sıkça sorulan sorular çağrı değildir)
+        if (str_contains((string) $source, 'TKDK')) {
+            if (! str_contains($t, 'çağrı ilanı')) {
+                return true;
+            }
+            foreach (['sıkça', 'sorulan', 'listeleri', 'sonuç'] as $k) {
+                if (str_contains($t, $k)) {
+                    return true;
+                }
+            }
+        }
+
         // İŞKUR menü başlıkları "..." ile biter
         if (str_contains((string) $source, 'İŞKUR') && str_ends_with($t, '...')) {
             return true;

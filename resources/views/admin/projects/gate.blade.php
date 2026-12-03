@@ -50,7 +50,21 @@
 @if($onKosul)
     <div class="alert alert-warning">⚠ {{ $onKosul }} Listeyi doldurabilirsiniz, ancak onaya gönderemezsiniz.</div>
 @endif
-
+@if($gate === 'kapanis')
+    @php($kUyari = \App\Support\Gates::kapanisUyarilari($project))
+    @if(count($kUyari))
+        <div class="alert alert-warning">
+            <strong>Kapanış öncesi sistem kontrolü: {{ count($kUyari) }} uyarı</strong>
+            <ul class="mb-0 mt-1">
+                @foreach($kUyari as $u)
+                    <li>{{ $u }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @else
+        <div class="alert alert-success">Kapanış öncesi sistem kontrolü: açık kalan bir yükümlülük görünmüyor.</div>
+    @endif
+@endif
 <form method="POST" action="{{ route('admin.projects.gate.update', [$project->id, $gate]) }}">
     @csrf
     @method('PUT')

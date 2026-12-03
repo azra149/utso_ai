@@ -94,30 +94,67 @@ class UyariServisi
         // 3) 14 gün içinde kapanacak, Fon havuzundaki çağrılar
         $fonlar = FundingCall::whereNotNull('deadline')
             ->whereDate('deadline', '>=', $bugun->toDateString())
-            ->whereDate('deadline', '<=', $bugun->copy()->addDays(14)->toDateString())
+            ->whereDate('deadline', '<=', $bugun->copy()->addDays(30)->toDateString())
             ->orderBy('deadline')
             ->take(8)
             ->get();
 
         foreach ($fonlar as $f) {
-            $maddeler[] = 'Fon çağrısı kapanıyor: ' . $f->title . ' - son başvuru ' . Carbon::parse($f->deadline)->format('d.m.Y');
+            $kalanF = \App\Support\KalanGun::hesapla($f->deadline);
+            $etiketF = \App\Support\KalanGun::seviye($kalanF)[0] ?? 'BİLGİ';
+            $maddeler[] = '[' . $etiketF . '] Fon çağrısı kapanıyor: ' . $f->title . ' - son başvuru ' . Carbon::parse($f->deadline)->format('d.m.Y') . ' (' . $kalanF . ' gün kaldı)';
         }
 
-        // 4) Radar: 7 gün içinde kapanan çağrı sayısı
-        $radar = ExternalCall::whereNotNull('deadline')
+        // 4) Radar: 30 / 7 / 1 gün kala kapanan çağrı sayıları
+        $radarSayi = fn (int $gun) => ExternalCall::whereNotNull('deadline')
             ->whereDate('deadline', '>=', $bugun->toDateString())
-            ->whereDate('deadline', '<=', $bugun->copy()->addDays(7)->toDateString())
+            ->whereDate('deadline', '<=', $bugun->copy()->addDays($gun)->toDateString())
             ->count();
-        if ($radar > 0) {
-            $maddeler[] = "Çağrı Radarı'nda {$radar} çağrının son başvuru tarihi 7 gün içinde.";
+
+        if (($r1 = $radarSayi(1)) > 0) {
+            $maddeler[] = "[KRİTİK] Çağrı Radarı'nda {$r1} çağrının son başvuru günü bugün veya yarın.";
+        }
+        if (($r7 = $radarSayi(7)) > 0) {
+            $maddeler[] = "[UYARI] Çağrı Radarı'nda {$r7} çağrının son başvuru tarihi 7 gün içinde.";
+        }
+        if (($r30 = $radarSayi(30)) > 0) {
+            $maddeler[] = "[BİLGİ] Çağrı Radarı'nda {$r30} çağrının son başvuru tarihi 30 gün içinde.";
         }
 
+        // 4b) Proje raporlama tarihleri: 30 / 7 / 1 gün kala
+        $raporlar = Project::whereNotIn('stage', ['Tamamlandı', 'Red'])->get()
+            ->filter(function ($p) {
+                $k = \App\Support\KalanGun::hesapla($p->raporTarihi());
+
+                return $k !== null && $k >= 0 && $k <= 30;
+            })
+            ->sortBy(fn ($p) => $p->raporTarihi())
+            ->take(8);
+
+        foreach ($raporlar as $r) {
+            $kalanR = \App\Support\KalanGun::hesapla($r->raporTarihi());
+            $etiketR = \App\Support\KalanGun::seviye($kalanR)[0] ?? 'BİLGİ';
+            $maddeler[] = '[' . $etiketR . '] Rapor tarihi yaklaşıyor: ' . $r->title . ' - ' . Carbon::parse($r->raporTarihi())->format('d.m.Y') . ' (' . $kalanR . ' gün kaldı)';
+        }
         // 5) Yüksek puanlı açık riskler
         $risk = Risk::where('kind', 'Risk')->where('status', '!=', 'Kapandı')->where('score', '>=', 15)->count();
         if ($risk > 0) {
             $maddeler[] = "{$risk} yüksek puanlı açık risk var.";
         }
+        // Sözleşme: 30 gün içinde biten veya süresi dolmuş yürürlükteki sözleşmeler
+        $sozlesmeler = \App\Models\ProjectContract::with('project')
+            ->whereIn('status', ['İmzalandı', 'Yürürlükte'])
+            ->whereNotNull('end_date')
+            ->whereDate('end_date', '<=', $bugun->copy()->addDays(30)->toDateString())
+            ->orderBy('end_date')
+            ->take(8)
+            ->get();
 
+        foreach ($sozlesmeler as $s) {
+            $tarih = Carbon::parse($s->end_date);
+            $maddeler[] = ($tarih->lt($bugun) ? 'Sözleşme süresi doldu: ' : 'Sözleşme bitiyor: ')
+                . $s->kind . ' (' . optional($s->project)->title . ') - bitiş ' . $tarih->format('d.m.Y');
+        }
         // Üyelerden gelen, henüz incelenmemiş ihtiyaç bildirimleri
         $uyeBekleyen = \Illuminate\Support\Facades\Schema::hasColumn('demands', 'user_id')
             ? \App\Models\Demand::whereNotNull('user_id')->where('status', 'Beklemede')->count()

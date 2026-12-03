@@ -15,7 +15,8 @@ class FundingCallController extends Controller
             'institution'              => 'required|string|max:255',
             'program'                  => 'nullable|string|max:255',
             'deadline'                 => 'required|date',
-            'status'                   => 'required|in:Açık,Yakında,Değerlendirmede,Kapalı',
+            'start_date'               => 'nullable|date',
+            'status'                   => 'required|in:Açık,Yakında,Değerlendirmede,Kapalı,Süresi Doldu',
             'budget'                   => 'nullable|string|max:255',
             'support_per_project'      => 'nullable|string|max:255',
             'support_rate'             => 'nullable|string|max:100',
@@ -35,7 +36,7 @@ class FundingCallController extends Controller
     public function index()
     {
         // Kapanmış çağrılar en alta, diğerleri son başvuru tarihine göre
-        $calls = FundingCall::orderByRaw("status = 'Kapalı' asc")->orderBy('deadline')->get();
+        $calls = FundingCall::orderByRaw("status in ('Kapalı','Süresi Doldu') asc")->orderBy('deadline')->get();
         return view('admin.funding_calls.index', compact('calls'));
     }
 

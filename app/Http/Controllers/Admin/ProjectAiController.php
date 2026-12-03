@@ -23,6 +23,7 @@ class ProjectAiController extends Controller
         'risk'       => ['Risk İzleme', 'Mevcut verilere bakıp risk kaydına eklenebilecek riskleri önerir.'],
         'izleme'     => ['Proje İzleme', 'Takvim, bütçe, çıktı ve gösterge sapmalarını yorumlar.'],
         'rapor'      => ['Rapor Asistanı', 'Yönetim raporu için kısa durum metni taslağı yazar.'],
+        'butce'      => ['Bütçe Kontrol', 'Bütçe kalemlerini faaliyetlerle karşılaştırır; uygunsuz, eksik veya aşırı kalemleri bulur.'],
     ];
 
     private const TASARIM = [
@@ -104,6 +105,21 @@ class ProjectAiController extends Controller
             . ' | faaliyetlerde harcanan: ' . $harcanan
             . ' | kayıtlı ödemeler (ödendi): ' . $odenen;
     }
+    private function kalemMetni(Project $p): string
+    {
+        $satir = [];
+        foreach ($p->budgetItems()->limit(60)->get() as $k) {
+            $satir[] = '- ' . $k->category . ': ' . $this->kisa($k->description, 80)
+                . ' | gerekçe: ' . $this->kisa($k->justification, 80)
+                . ' | miktar: ' . (float) $k->quantity . ' x ' . (float) $k->unit_cost
+                . ' = ' . (float) $k->total_cost
+                . ' | kaynak: ' . ($k->funding_source ?: '-')
+                . ' | uygun: ' . ($k->eligible ? 'evet' : 'HAYIR')
+                . ' | faaliyet bağlı: ' . ($k->task_id ? 'evet' : 'HAYIR');
+        }
+
+        return $satir ? implode("\n", $satir) : 'Kayıtlı bütçe kalemi yok';
+    }
 
     public function oner(Project $project, string $tur, LlmService $llm)
     {
@@ -147,6 +163,10 @@ class ProjectAiController extends Controller
                 . '- Hedef grup: ' . $this->kisa($project->target_group, 300) . "\n"
                 . '- Beklenen çıktılar: ' . $this->kisa($project->expected_outputs, 400) . "\n\n"
                 . "PARTNER LİSTESİ:\n" . implode("\n", $satir);
+        } elseif ($tur === 'butce') {
+            $veri = 'BÜTÇE: ' . $this->butceMetni($project) . "\n\n"
+                . "BÜTÇE KALEMLERİ:\n" . $this->kalemMetni($project) . "\n\n"
+                . "FAALİYETLER:\n" . $this->faaliyetMetni($project);
         } elseif (in_array($tur, ['risk', 'izleme', 'rapor'], true)) {
             $veri = '- Genel amaç: ' . $this->kisa($project->general_objective, 400) . "\n"
                 . 'BÜTÇE: ' . $this->butceMetni($project) . "\n\n"
@@ -163,6 +183,7 @@ class ProjectAiController extends Controller
             'risk'    => 'Verilere bakarak risk kaydına eklenmesi gereken en fazla 6 yeni risk veya sorun öner. Zaten kayıtlı risklerin aynısını yazma. Her maddede "baslik" risk adı olsun, "metin" içinde olasılık (1-5) ve etki (1-5) tahmini ile önleyici aksiyon yer alsın.',
             'izleme'  => 'Takvim, bütçe, çıktı ve gösterge durumundaki sapmaları yorumla. Yöneticinin bu hafta yapması gereken en fazla 6 aksiyonu öner.',
             'rapor'   => 'Yönetim raporu için kısa bir durum özeti yaz. "ozet" alanına 3-4 cümlelik genel durumu yaz. "maddeler" içine şu başlıklarla yaz: Genel ilerleme, Bütçe, Çıktılar ve göstergeler, Riskler, Sonraki adımlar.',
+            'butce'   => 'Bütçe kalemlerini faaliyetlerle karşılaştır. Faaliyete bağlanmamış kalemleri, gerekçesi zayıf kalemleri, uygun olmayan maliyetleri, eksik bütçelenmiş faaliyetleri, aşırı görünen birim maliyetleri ve proje bütçesini aşan toplamı bul. Her madde için ne yapılması gerektiğini yaz.',         
             default   => 'Aşağıdaki proje tasarımında BOŞ veya zayıf olan alanlar için kısa taslak öneriler yaz. Dolu alanlarla tutarlı ol.',
         };
 

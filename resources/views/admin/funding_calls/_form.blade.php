@@ -24,6 +24,11 @@
         <label class="form-label">Program</label>
         <input type="text" class="form-control" name="program" value="{{ $v('program') }}" placeholder="Örn: Erasmus+, Horizon Europe">
     </div>
+        <div class="col-md-3 mb-3">
+        <label class="form-label">Başlangıç Tarihi</label>
+        <input type="date" class="form-control" name="start_date"
+               value="{{ old('start_date', $c && $c->start_date ? \Carbon\Carbon::parse($c->start_date)->format('Y-m-d') : '') }}">
+    </div>
     <div class="col-md-3 mb-3">
         <label class="form-label required">Son Başvuru Tarihi</label>
         <input type="date" class="form-control" name="deadline"
@@ -32,7 +37,7 @@
     <div class="col-md-3 mb-3">
         <label class="form-label required">Durum</label>
         <select name="status" class="form-select">
-            @foreach(['Açık' => 'Açık', 'Yakında' => 'Yakında açılacak', 'Değerlendirmede' => 'Değerlendirmede', 'Kapalı' => 'Kapandı'] as $deger => $etiket)
+            @foreach(['Açık' => 'Açık', 'Yakında' => 'Yakında açılacak', 'Değerlendirmede' => 'Değerlendirmede', 'Kapalı' => 'Kapandı', 'Süresi Doldu' => 'Süresi doldu'] as $deger => $etiket)
                 <option value="{{ $deger }}" {{ $v('status') == $deger || (!$c && $deger == 'Açık' && !old('status')) ? 'selected' : '' }}>{{ $etiket }}</option>
             @endforeach
         </select>

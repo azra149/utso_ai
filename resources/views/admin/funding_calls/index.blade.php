@@ -85,14 +85,11 @@
                         <td>{{ $call->support_per_project ?: '-' }}</td>
                         <td>
                             {{ $tarih->format('d.m.Y') }}
-                            @if(in_array($call->status, ['Açık', 'Yakında']))
-                                @if($kalan < 0)
-                                    <div class="small text-danger">Süresi geçti</div>
-                                @elseif($kalan <= 7)
-                                    <div class="small text-danger">{{ $kalan }} gün kaldı</div>
-                                @else
-                                    <div class="small text-muted">{{ $kalan }} gün kaldı</div>
-                                @endif
+                                                        @if($call->start_date)
+                                <div class="small text-muted">Başlangıç: {{ \Carbon\Carbon::parse($call->start_date)->format('d.m.Y') }}</div>
+                            @endif
+                            @if(! in_array($call->status, ['Kapalı']))
+                                <div class="small">{!! \App\Support\KalanGun::rozet($call->deadline) !!}</div>
                             @endif
                         </td>
                         <td>
@@ -107,7 +104,9 @@
                             @endif
                         </td>
                         <td>
-                            @if($call->status == 'Açık')
+                            @if(in_array($call->status, ['Açık', 'Yakında', 'Değerlendirmede']) && $kalan < 0 || $call->status == 'Süresi Doldu')
+                                <span class="badge bg-secondary text-white">Süresi doldu</span>
+                            @elseif($call->status == 'Açık')
                                 <span class="badge bg-green text-green-fg">Açık</span>
                             @elseif($call->status == 'Yakında')
                                 <span class="badge bg-blue text-blue-fg">Yakında</span>

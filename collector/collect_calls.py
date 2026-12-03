@@ -542,6 +542,17 @@ def cagri_degil(baslik, metin=""):
     return any(k in low for k in ELENEN_KESIN)
 
 
+def kaynaga_ozel_elen(kaynak, baslik):
+    """Bazı kurumların sitesi haber/duyuru doludur; orada yalnızca gerçek çağrı ilanlarını alırız."""
+    k, b = tr_lower(kaynak), tr_lower(baslik)
+    if "tkdk" in k:
+        if "çağrı ilanı" not in b:
+            return True
+        if any(x in b for x in ("sıkça", "sorulan", "listeleri", "sonuç")):
+            return True
+    return False
+
+
 CAGRI_HARIC = ["ihale", "fuar", "ziyaret", "tören", "taziye", "bayram", "sonuçları", "sonuçlar",
                "açıklandı", "imzalandı", "kutlu", "gerçekleştirildi", "toplantısı", "mezun",
                "ödül töreni", "başsağlığı", "anma"]
@@ -830,7 +841,7 @@ def main():
             except Exception as e:
                 print(f"   sayfa alınamadı: {e}")
                 continue
-        if it["source"] not in ("TÜBİTAK",) and not it["source"].startswith("AB") and cagri_degil(it["title"], text):
+        if it["source"] not in ("TÜBİTAK",) and not it["source"].startswith("AB") and (cagri_degil(it["title"], text) or kaynaga_ozel_elen(it["source"], it["title"])):
             print("   elendi (çağrı değil: personel/sonuç ilanı)")
             if r:
                 r[4] = (r[4] + " " if r[4] else "") + "~"      # elenen sayacı (raporda gösterilir)

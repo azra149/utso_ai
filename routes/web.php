@@ -11,6 +11,10 @@ use App\Http\Controllers\Admin\EvaluationAiController;
 use App\Http\Controllers\Admin\EvaluationAutoController;
 use App\Http\Controllers\Admin\EvaluationProjectController;
 use App\Http\Controllers\Admin\ProjectDesignController;
+use App\Http\Controllers\Admin\ProjectMemoryController;
+use App\Http\Controllers\Admin\ProjectContractController;
+use App\Http\Controllers\Admin\YonlendiriciController;
+use App\Http\Controllers\Admin\TakipController;
 use App\Http\Controllers\Admin\ProjectFileController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ProjectGateController;           
@@ -124,10 +128,20 @@ Route::middleware('auth')->group(function () {
             ->middleware('role:super-admin|yonetici')
             ->name('admin.projects.design.decide');
                     Route::post('projects/{project}/tasarim/ai/{tur}', [ProjectAiController::class, 'oner'])
-            ->whereIn('tur', ['gelistirme', 'kalite', 'partner', 'risk', 'izleme', 'rapor'])
+->whereIn('tur', ['gelistirme', 'kalite', 'partner', 'risk', 'izleme', 'rapor', 'butce'])
             ->middleware(['role:super-admin|yonetici|uzman', 'throttle:6,1'])
             ->name('admin.projects.design.ai');
                     Route::get('projects/{project}/kapilar', [ProjectGateController::class, 'index'])->name('admin.projects.gates');
+            Route::get('projects/{project}/hafiza', [ProjectMemoryController::class, 'edit'])->name('admin.projects.memory');
+        Route::put('projects/{project}/hafiza', [ProjectMemoryController::class, 'update'])
+            ->middleware('role:super-admin|yonetici|uzman')
+            ->name('admin.projects.memory.update');
+            Route::get('projects/{project}/sozlesmeler', [ProjectContractController::class, 'index'])->name('admin.projects.contracts');
+        Route::middleware('role:super-admin|yonetici|uzman|mali-idari')->group(function () {
+            Route::post('projects/{project}/sozlesmeler', [ProjectContractController::class, 'store'])->name('admin.projects.contracts.store');
+            Route::put('sozlesmeler/{contract}', [ProjectContractController::class, 'update'])->name('admin.contracts.update');
+            Route::delete('sozlesmeler/{contract}', [ProjectContractController::class, 'destroy'])->name('admin.contracts.destroy');
+        });
                     Route::get('projects/{project}/asistan', [ProjectAiController::class, 'sayfa'])
                         ->middleware('role:super-admin|yonetici|uzman')
                         ->name('admin.projects.assistant');                       
@@ -226,6 +240,12 @@ Route::middleware('auth')->group(function () {
         Route::put('{user}', [UserController::class, 'update'])->name('update');
         Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
     });
+
+        Route::get('arastirma', [YonlendiriciController::class, 'index'])->name('admin.yonlendirici');
+        Route::get('takip', [TakipController::class, 'ozet'])->name('admin.takip.ozet');
+        Route::get('takip/birim', [TakipController::class, 'birim'])->name('admin.takip.birim');
+        Route::put('takip/gorev/{task}', [TakipController::class, 'gorevGuncelle'])->name('admin.takip.gorev');
+        Route::put('takip/proje/{project}', [TakipController::class, 'projeGuncelle'])->name('admin.takip.proje');
 });
 
 require __DIR__.'/auth.php';

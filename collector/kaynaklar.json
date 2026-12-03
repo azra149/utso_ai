@@ -43,14 +43,14 @@
       "kok": "https://www.sanayi.gov.tr/",
       "max_sayfa": 6,
       "max_kayit": 120,
-      "aktif": true
+      "aktif": false
     },
     {
       "ad": "Yatırım Destek Platformu (Kalkınma Ajansları)",
       "kok": "https://www.yatirimadestek.gov.tr/",
       "max_sayfa": 8,
       "max_kayit": 150,
-      "aktif": true
+      "aktif": false
     },
     {
       "ad": "TOBB",

@@ -370,7 +370,16 @@
                                 <span class="nav-link-title">Risk & Sorun Kaydı</span>
                             </a>
                         </li>
-                                             
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.yonlendirici') ? 'active' : '' }}" href="{{ route('admin.yonlendirici') }}">
+                                <span class="nav-link-title">Araştırma &amp; Yönlendirme</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.takip.*') ? 'active' : '' }}" href="{{ route('admin.takip.ozet') }}">
+                                <span class="nav-link-title">Takip Süreci</span>
+                            </a>
+                        </li>                                             
                         <!-- Kurumsal Hafıza -->
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.knowledge.*') ? 'active' : '' }}" href="{{ route('admin.knowledge.index') }}">
@@ -514,6 +523,7 @@
             <!-- Sayfa Gövdesi -->
             <div class="page-body">
                 <div class="container-xl">
+                        @include('admin._kritik_banner')
                     @yield('content')
                 </div>
             </div>
