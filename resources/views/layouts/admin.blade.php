@@ -372,11 +372,13 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.yonlendirici') ? 'active' : '' }}" href="{{ route('admin.yonlendirici') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></span>
                                 <span class="nav-link-title">Araştırma &amp; Yönlendirme</span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.takip.*') ? 'active' : '' }}" href="{{ route('admin.takip.ozet') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 19l16 0" /><path d="M4 15l4 -6l4 2l4 -5l4 4" /></svg></span>
                                 <span class="nav-link-title">Takip Süreci</span>
                             </a>
                         </li>                                             
@@ -391,7 +393,11 @@
                         </li>
                                                 @hasanyrole('super-admin|yonetici')
                         <li class="nav-grup">Yönetim</li>
-
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.yetki.ozet') ? 'active' : '' }}" href="{{ route('admin.yetki.ozet') }}">
+                                <span class="nav-link-title">Yetki Özeti</span>
+                            </a>
+                        </li>
                         <!-- Kullanıcı Yönetimi -->
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">

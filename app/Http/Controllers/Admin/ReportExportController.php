@@ -100,7 +100,21 @@ class ReportExportController extends Controller
                 'baslik'   => '9. Önümüzdeki 30 gün: Fon havuzu çağrıları',
                 'kolonlar' => ['Kurum', 'Çağrı', 'Son başvuru'],
                 'satirlar' => $v['yaklasanFon']->map(fn ($c) => [
-                    $c->institution, $c->title, $this->tarih($c->deadline),
+                      $c->institution, $c->title, $this->tarih($c->deadline),
+                ])->values()->all(),
+            ],
+            [
+                'baslik'   => '10. Süresi dolmuş veya 30 gün içinde dolacak sözleşmeler',
+                'kolonlar' => ['Proje', 'Sözleşme türü', 'Referans no', 'Bitiş', 'Durum'],
+                'satirlar' => $v['sozlesmeler']->map(fn ($s) => [
+                    optional($s->project)->title, $s->kind, $s->reference_no, $this->tarih($s->end_date), $s->status,
+                ])->values()->all(),
+            ],
+            [
+                'baslik'   => '11. Kurumsal hizmete dönüşüm (Hafıza Kartları)',
+                'kolonlar' => ['Proje', 'Hizmet', 'Durum', 'Başlangıç'],
+                'satirlar' => $v['hizmetler']->map(fn ($h) => [
+                    optional($h->project)->title, $h->service_name, $h->service_status, $this->tarih($h->service_start),
                 ])->values()->all(),
             ],
         ];

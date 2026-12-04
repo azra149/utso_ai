@@ -60,4 +60,10 @@ class YonlendiriciTest extends TestCase
         $this->assertContains('kosgeb', $this->idler('yeni iş kurmak istiyorum'));
         $this->assertContains('life', $this->idler('geri dönüşüm projesi'));
     }
+
+    public function test_genel_sozcukler_yanlis_kategori_getirmez(): void
+    {
+        $this->assertSame(['ticaret'], $this->idler('ihracat desteği'));
+        $this->assertSame(['life'], $this->idler('geri dönüşüm projesi'));
+    }
 }

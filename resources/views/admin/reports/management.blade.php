@@ -167,4 +167,42 @@
         </tbody>
     </table>
 @endif
+
+<h2>8. Süresi dolmuş veya 30 gün içinde dolacak sözleşmeler</h2>
+@if($sozlesmeler->isEmpty())
+    <p class="text-muted">Süresi yaklaşan sözleşme yok.</p>
+@else
+    <table class="table table-sm table-bordered">
+        <thead><tr><th>Bitiş</th><th>Proje</th><th>Sözleşme</th><th>Durum</th></tr></thead>
+        <tbody>
+            @foreach($sozlesmeler as $s)
+                <tr>
+                    <td>{{ $tarih($s->end_date) }} {!! \App\Support\KalanGun::rozet($s->end_date) !!}</td>
+                    <td>{{ optional($s->project)->title }}</td>
+                    <td>{{ $s->kind }}{{ $s->reference_no ? ' · ' . $s->reference_no : '' }}</td>
+                    <td>{{ $s->status }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+@endif
+
+<h2>9. Kurumsal hizmete dönüşüm (Hafıza Kartları)</h2>
+@if($hizmetler->isEmpty())
+    <p class="text-muted">Planlanan veya başlayan kurumsal hizmet kaydı yok.</p>
+@else
+    <table class="table table-sm table-bordered">
+        <thead><tr><th>Proje</th><th>Hizmet</th><th>Durum</th><th>Başlangıç</th></tr></thead>
+        <tbody>
+            @foreach($hizmetler as $h)
+                <tr>
+                    <td>{{ optional($h->project)->title }}</td>
+                    <td>{{ $h->service_name ?: '-' }}</td>
+                    <td>{{ $h->service_status }}</td>
+                    <td>{{ $h->service_start ? $h->service_start->format('d.m.Y') : '-' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+@endif
 @endsection

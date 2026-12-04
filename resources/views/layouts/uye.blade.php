@@ -230,6 +230,7 @@
                                 <span class="nav-link-title">Üye Paneli</span>
                             </a>
                         </li>
+                        @if(auth()->user()->hasRole('uye'))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('uye.ihtiyac.create') ? 'active' : '' }}" href="{{ route('uye.ihtiyac.create') }}">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
@@ -242,10 +243,17 @@
                                 <span class="nav-link-title">Bildirimlerim</span>
                             </a>
                         </li>
+                        @endif
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('uye.eslestirici.*') ? 'active' : '' }}" href="{{ route('uye.eslestirici.index') }}">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
                                 <span class="nav-link-title">Çağrı Eşleştirici</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('uye.arastirma') ? 'active' : '' }}" href="{{ route('uye.arastirma') }}">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></span>
+                                <span class="nav-link-title">Araştırma &amp; Yönlendirme</span>
                             </a>
                         </li>
                     </ul>

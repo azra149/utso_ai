@@ -47,6 +47,6 @@
 
     <p style="text-align:center; margin-top:1.5rem; color:#5f6b7a; font-size:.92rem;">
         Hesabınız yok mu?
-        <a href="{{ route('register') }}">Üye olun</a>
+        <a href="{{ route('register') }}">Kayıt olun</a> <span style="color:#8a94a3;">(misafir, UTSO üyesi veya çalışan)</span>
     </p>
 </x-guest-layout>

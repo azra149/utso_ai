@@ -43,3 +43,17 @@ Kayıt türüne, işleme ve kullanıcıya göre süzebilirsiniz.
 - **Çağrının özeti yok:** "Çağrıları güncelle" bitince özetler birkaç partide hazırlanır; teknik ekip `php artisan calls:summarize --limit=40` çalıştırabilir.
 - **Çağrının tarihi "belirtilmemiş":** Kaynak sayfa tarih vermiyor olabilir; resmi kaynağa gidip kontrol edin.
 - **Giriş yapamıyorum:** Yöneticinizden rol atamasını isteyin.
+
+## Araştırma & Yönlendirme
+Soldaki menüden "Araştırma & Yönlendirme"yi açın, kutuya bir kelime yazın (örn. kosgeb, ihracat desteği, hibe). Sistem sizi ilgili kuruma yönlendirir. Yazım hatası olsa da bulur. Bulamazsa en yakın 3 kategoriyi önerir. Kurum ve kelime listesi `resources/data/yonlendirme.json` dosyasındadır; yeni kurum eklemek için bu dosyayı düzenleyin.
+
+## Takip Süreci
+- **Genel Sekreterlik görünümü:** Her proje için aşama, sorumlu birim, ilerleme ve durum (YOLUNDA yeşil, DİKKAT sarı, GECİKTİ kırmızı) tek tabloda görünür. Durumun nedeni yanında yazar.
+- **Birim / Bölüm görünümü:** Bir proje seçilir; görevler, teslim tarihleri, sorumlular, sonraki adım ve belge durumu (Hazır/Eksik) görünür.
+- Birimde yapılan güncelleme özet ekrana otomatik yansır.
+
+## Zaman bildirimi
+Son başvuru ve rapor tarihlerine 30 gün kala BİLGİ (mavi), 7 gün kala UYARI (turuncu), 1 gün kala KRİTİK (kırmızı) rozeti çıkar. Tarihi geçen kayıt "Süresi doldu" olur. Kritik kayıtlar her sayfanın üstünde kırmızı kutuda görünür.
+
+## Sözleşme Takibi ve Hafıza Kartı
+Projeler sayfasındaki "Sözleşme" ve "Hafıza" butonlarından açılır. Sözleşme bitişi yaklaşınca günlük uyarıya düşer. Hafıza Kartı proje bitince başarıları, dersleri ve kurumsal hizmete dönüşümü kaydeder.

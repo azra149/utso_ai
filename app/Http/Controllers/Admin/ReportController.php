@@ -133,10 +133,21 @@ class ReportController extends Controller
             ->orderBy('deadline')
             ->take(10)
             ->get();
-
+        $sozlesmeler = \App\Models\ProjectContract::with('project')
+            ->whereIn('status', ['İmzalandı', 'Yürürlükte'])
+            ->whereNotNull('end_date')
+            ->whereDate('end_date', '<=', $son)
+            ->orderBy('end_date')
+            ->take(15)
+            ->get();
+        $hizmetler = \App\Models\ProjectMemory::with('project')
+            ->whereIn('service_status', ['Planlandı', 'Başladı', 'Sürekli hizmet'])
+            ->orderBy('service_status')
+            ->take(20)
+            ->get();
         return view('admin.reports.management', compact(
             'asamalar', 'ilerleme', 'genelIlerleme', 'riskler', 'gecikenler', 'sapmalar',
-            'partnerSorunlari', 'kararlar', 'yaklasanRadar', 'yaklasanFon'
+              'partnerSorunlari', 'kararlar', 'yaklasanRadar', 'yaklasanFon', 'sozlesmeler', 'hizmetler'
         ));
     }
 

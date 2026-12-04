@@ -4,6 +4,7 @@
 @section('header', 'Hoş geldiniz, ' . request()->user()->name)
 
 @section('content')
+@php $uyeMi = request()->user()->hasRole('uye'); @endphp
 
 @if(! empty($veriSorunu))
     <div class="alert alert-warning">
@@ -14,13 +15,18 @@
 <div class="card mb-3">
     <div class="card-body">
         <p class="mb-0" style="font-size: 1.05rem;">
-            Üyelerimizin sorunları ve ihtiyaçları, projelerimizin başlangıç noktasıdır.
-            Buradan yaşadığınız sorunu bildirebilir, durumunu takip edebilir ve probleminize uygun fon çağrılarını bulabilirsiniz.
+            @if($uyeMi)
+                Üyelerimizin sorunları ve ihtiyaçları, projelerimizin başlangıç noktasıdır.
+                Buradan yaşadığınız sorunu bildirebilir, durumunu takip edebilir ve probleminize uygun fon çağrılarını bulabilirsiniz.
+            @else
+                Misafir olarak fon çağrılarını arayabilir, Araştırma &amp; Yönlendirme ile doğru kuruma ulaşabilirsiniz. İhtiyaç bildirimi için UTSO üyesi hesabı gerekir.
+            @endif
         </p>
     </div>
 </div>
 
 <div class="row row-cards mb-3">
+    @if($uyeMi)
     <div class="col-md-6">
         <div class="card card-sm h-100">
             <div class="card-body">
@@ -30,6 +36,7 @@
             </div>
         </div>
     </div>
+    @endif
     <div class="col-md-6">
         <div class="card card-sm h-100">
             <div class="card-body">
@@ -41,6 +48,7 @@
     </div>
 </div>
 
+@if($uyeMi)
 <div class="row row-cards mb-3">
     @php
         $kutular = [
@@ -88,4 +96,6 @@
         </table>
     </div>
 </div>
+@endif
+
 @endsection

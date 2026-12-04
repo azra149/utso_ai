@@ -37,7 +37,7 @@ use App\Http\Controllers\Admin\ProjectPartnerController;
 use App\Http\Controllers\Admin\ProjectAiController;
 use App\Http\Controllers\Admin\ProcurementController;
 use App\Http\Controllers\Admin\WorkPackageController;
-
+use App\Http\Controllers\Admin\YetkiOzetiController;
 Route::get('/', fn () => redirect()->route('login'));
 
 // Giriş yapmamış kullanıcılar
@@ -222,12 +222,14 @@ Route::middleware('auth')->group(function () {
     });
 
     // Üye paneli: hesap açan herkes (onay gerekmez); yalnızca kendi bildirimleri ve çağrı eşleştirici
-    Route::prefix('uye')->middleware(['role:uye', \App\Http\Middleware\UyeSemaOnar::class])->name('uye.')->group(function () {
+    Route::prefix('uye')->middleware(['role:uye|misafir', \App\Http\Middleware\UyeSemaOnar::class])->name('uye.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Uye\PanelController::class, 'index'])->name('panel');
         Route::resource('ihtiyac', \App\Http\Controllers\Uye\IhtiyacController::class)
             ->parameters(['ihtiyac' => 'demand'])
-            ->except(['show']);
+            ->except(['show'])
+            ->middleware('role:uye');
         Route::get('eslestirici', [\App\Http\Controllers\Admin\MatcherController::class, 'index'])->name('eslestirici.index');
+        Route::get('arastirma', [\App\Http\Controllers\Admin\YonlendiriciController::class, 'index'])->name('arastirma');
         Route::post('eslestirici', [\App\Http\Controllers\Admin\MatcherController::class, 'match'])
             ->middleware('throttle:10,1')
             ->name('eslestirici.match');
@@ -241,11 +243,20 @@ Route::middleware('auth')->group(function () {
         Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
     });
 
-        Route::get('arastirma', [YonlendiriciController::class, 'index'])->name('admin.yonlendirici');
-        Route::get('takip', [TakipController::class, 'ozet'])->name('admin.takip.ozet');
-        Route::get('takip/birim', [TakipController::class, 'birim'])->name('admin.takip.birim');
-        Route::put('takip/gorev/{task}', [TakipController::class, 'gorevGuncelle'])->name('admin.takip.gorev');
-        Route::put('takip/proje/{project}', [TakipController::class, 'projeGuncelle'])->name('admin.takip.proje');
+        // Yönetim tarafı sayfaları: yalnızca personel rolleri (üye rolü giremez)
+        Route::middleware("role:$tumRoller")->group(function () {
+            Route::get('arastirma', [YonlendiriciController::class, 'index'])->name('admin.yonlendirici');
+            Route::get('takip', [TakipController::class, 'ozet'])->name('admin.takip.ozet');
+            Route::get('takip/birim', [TakipController::class, 'birim'])->name('admin.takip.birim');
+            Route::put('takip/gorev/{task}', [TakipController::class, 'gorevGuncelle'])->name('admin.takip.gorev');
+            Route::put('takip/proje/{project}', [TakipController::class, 'projeGuncelle'])->name('admin.takip.proje');
+            Route::get('arastirma/kacirilanlar', [YonlendiriciController::class, 'kacirilanlar'])
+                ->middleware('role:super-admin|yonetici|uzman')
+                ->name('admin.yonlendirici.kacirilanlar');
+            Route::get('yetki-ozeti', [YetkiOzetiController::class, 'index'])
+                ->middleware('role:super-admin|yonetici')
+                ->name('admin.yetki.ozet');
+        });
 });
 
 require __DIR__.'/auth.php';

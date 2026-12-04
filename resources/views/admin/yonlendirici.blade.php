@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(request()->routeIs('uye.*') ? 'layouts.uye' : 'layouts.admin')
 
 @section('title', 'Araştırma & Yönlendirme - UTSO')
 @section('header', 'Araştırma & Yönlendirme')
@@ -14,14 +14,14 @@
 
 <div class="card mb-3">
     <div class="card-body">
-        <form method="GET" action="{{ route('admin.yonlendirici') }}" class="d-flex gap-2">
+        <form method="GET" action="{{ route(request()->routeIs('uye.*') ? 'uye.arastirma' : 'admin.yonlendirici') }}" class="d-flex gap-2">
             <input type="text" name="q" value="{{ $q }}" class="form-control form-control-lg" placeholder="Bir kelime yazın: kosgeb, ihracat desteği, hibe, ortak arama..." autofocus>
             <button class="btn btn-primary btn-lg">Yönlendir</button>
         </form>
         <div class="mt-2 small text-muted">
             Örnekler:
             @foreach($ornekler as $o)
-                <a href="{{ route('admin.yonlendirici', ['q' => $o]) }}" class="badge bg-secondary-lt text-decoration-none">{{ $o }}</a>
+                <a href="{{ route(request()->routeIs('uye.*') ? 'uye.arastirma' : 'admin.yonlendirici', ['q' => $o]) }}" class="badge bg-secondary-lt text-decoration-none">{{ $o }}</a>
             @endforeach
         </div>
     </div>
@@ -58,7 +58,7 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center">
                 <div>Çağrı Radarı'nda bu kelimeyle şu an <strong>{{ $radarSayisi }}</strong> açık çağrı var.</div>
-                @if($radarSayisi > 0)
+                @if($radarSayisi > 0 && ! request()->routeIs('uye.*'))
                     <a href="{{ route('admin.radar.index', ['q' => $q]) }}" class="btn btn-sm btn-outline-primary">Radar'da gör</a>
                 @endif
             </div>
@@ -74,4 +74,7 @@
         </div>
     </div>
 @endif
+@hasanyrole('super-admin|yonetici|uzman')
+    <div class="mt-3 small"><a href="{{ route('admin.yonlendirici.kacirilanlar') }}">Sözlükte bulunamayan aramalar</a></div>
+@endhasanyrole
 @endsection

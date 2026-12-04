@@ -28,6 +28,7 @@ class ProjectMemoryController extends Controller
             'experts'            => 'nullable|string|max:3000',
             'training_materials' => 'nullable|string|max:3000',
             'new_ideas'          => 'nullable|string|max:3000',
+            'sample_documents'   => 'nullable|string|max:3000',
             'service_status'     => 'required|in:' . implode(',', ProjectMemory::SERVICE_STATUSES),
             'service_name'       => 'nullable|string|max:255',
             'service_start'      => 'nullable|date',

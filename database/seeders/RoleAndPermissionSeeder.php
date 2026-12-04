@@ -15,7 +15,7 @@ class RoleAndPermissionSeeder extends Seeder
         // Eski denemelerden kalan roller silinir
         Role::whereIn('name', ['admin', 'evaluator', 'user'])->delete();
 
-        foreach (['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim'] as $rol) {
+        foreach (['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim', 'uye', 'misafir'] as $rol) {
             Role::firstOrCreate(['name' => $rol, 'guard_name' => 'web']);
         }
     }

@@ -37,4 +37,13 @@ class TakipGuncellemeTest extends YonetimTestCase
         $this->assertSame('Raporlama', $servis->asama($this->proje(['stage' => 'Uygulama', 'next_report_date' => now()->addDays(10)->toDateString()])));
         $this->assertSame('Kapanış', $servis->asama($this->proje(['stage' => 'Tamamlandı'])));
     }
+
+    public function test_uye_arastirma_sayfasini_acar_ama_takibi_acamaz(): void
+    {
+        \Spatie\Permission\Models\Role::findOrCreate('uye', 'web');
+        $uye = $this->kullanici('uye');
+
+        $this->actingAs($uye)->get(route('uye.arastirma', ['q' => 'kosgeb']))->assertOk()->assertSee('KOSGEB');
+        $this->actingAs($uye)->get(route('admin.takip.ozet'))->assertForbidden();
+    }
 }

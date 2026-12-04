@@ -9,7 +9,7 @@ class ProjectMemory extends Model
     public const SERVICE_STATUSES = ['Planlanmadı', 'Planlandı', 'Başladı', 'Sürekli hizmet', 'Vazgeçildi'];
 
     protected $fillable = [
-        'project_id', 'achievements', 'problems', 'lessons', 'experts', 'training_materials', 'new_ideas',
+        'project_id', 'achievements', 'problems', 'lessons', 'experts', 'training_materials', 'new_ideas', 'sample_documents',
         'service_status', 'service_name', 'service_start', 'service_note',
     ];
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -23,13 +24,13 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             // Yönetici henüz rol vermediyse içeri alma
-                        if (! $request->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim', 'uye'])) {
+                        if (! $request->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim', 'uye', 'misafir'])) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                                        'email' => 'Hesabınız henüz yönetici tarafından onaylanmadı veya erişiminiz kapalı.',
+                                        'email' => 'Çalışan başvurunuz henüz yönetici tarafından onaylanmadı veya erişiminiz kapalı. Onaylandığında bu e-posta ve şifreyle giriş yapabilirsiniz.',
                 ])->onlyInput('email');
             }
 
@@ -62,20 +63,26 @@ class AuthController extends Controller
         }
 
         $data = $request->validate([
+            'hesap_turu' => ['nullable', Rule::in(['misafir', 'uye', 'calisan'])],
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $kayit = \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
-            \Spatie\Permission\Models\Role::findOrCreate('uye', 'web');
+        $tur = $data['hesap_turu'] ?? 'uye';
 
+        // Misafir ve UTSO üyesi onay beklemeden girer; UTSO çalışanı rolsüz kalır ve yönetici onayını bekler
+        $kayit = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $tur) {
             $yeni = User::create([
                 'name' => $data['name'],
                 'email' => mb_strtolower($data['email']),
                 'password' => $data['password'], // User modelindeki 'hashed' ayarı şifreler
             ]);
-            $yeni->assignRole('uye');
+
+            if ($tur !== 'calisan') {
+                \Spatie\Permission\Models\Role::findOrCreate($tur, 'web');
+                $yeni->assignRole($tur);
+            }
 
             return $yeni;
         });
@@ -84,10 +91,14 @@ class AuthController extends Controller
         try {
             \Illuminate\Support\Facades\Notification::send(
                 User::role(['super-admin', 'yonetici'])->get(),
-                new \App\Notifications\YeniKayitTalebi($kayit->name, $kayit->email)
+                new \App\Notifications\YeniKayitTalebi($kayit->name, $kayit->email, $tur)
             );
         } catch (\Throwable $e) {
             report($e);
+        }
+
+        if ($tur === 'calisan') {
+            return redirect()->route('login')->with('status', 'Başvurunuz alındı. Yönetici onayladığında bu e-posta ve şifreyle giriş yapabilirsiniz.');
         }
 
         Auth::login($kayit);

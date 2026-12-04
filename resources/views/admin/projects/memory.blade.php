@@ -33,6 +33,7 @@
                 'experts'            => 'Kullanılan uzmanlar',
                 'training_materials' => 'Eğitim materyalleri',
                 'new_ideas'          => 'Yeni proje fikirleri',
+                'sample_documents'   => 'Örnek dokümanlar',
             ] as $alan => $ad)
                 <div class="mb-3">
                     <label class="form-label">{{ $ad }}</label>

@@ -24,8 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (\Spatie\Permission\Exceptions\UnauthorizedException $e, \Illuminate\Http\Request $request) {
             $user = $request->user();
 
-            // Üyeler giriş yapmış kalır, yetkisiz alanlarda standart 403 sayfasını görür
-            if ($user && $user->hasRole('uye')) {
+            // Üyeler ve misafirler giriş yapmış kalır, yetkisiz alanlarda standart 403 sayfasını görür
+            if ($user && $user->hasAnyRole(['uye', 'misafir'])) {
                 return null;
             }
 
