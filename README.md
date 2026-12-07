@@ -9,6 +9,8 @@ Fon çağrılarını izler, ihtiyaçları projeye dönüştürür ve başvurudan
 |---|---|
 | Çağrı Radarı | Ulusal ve AB fon çağrılarını toplar, yapay zekâ ile Türkçe özetler |
 | Çağrı Eşleştirici | Üye/ihtiyaç ile çağrıları eşleştirir |
+| Araştırma & Yönlendirme | Anahtar kelimeyi (yazım hatası dahil) ilgili fon kurumuna yönlendirir; kelime listesi `resources/data/yonlendirme.json` |
+| Takip Süreci | Genel Sekreterlik özeti ve birim/bölüm görünümü; 30 / 7 / 1 gün kala uyarılar |
 | İhtiyaç & Talep Havuzu | Üyelerden gelen ihtiyaçlar (Kapı 0) |
 | Fon & Çağrı Yönetimi | Takip edilen çağrıların havuzu |
 | Ön Değerlendirme (GO / NO-GO) | Karar ve onay kaydı |
@@ -89,3 +91,11 @@ UYARI_EPOSTA=false         # true yapılırsa günlük uyarılar e-posta ile de 
 ## Roller
 
 `super-admin`, `yonetici`, `uzman`, `mali-idari`, `birim`. Kayıt olan kullanıcı, yönetici rol atayana kadar yönetim alanına giremez.
+
+## Hesap türleri
+
+| Tür | Onay | Yapabildikleri |
+|---|---|---|
+| Misafir | Gerekmez | Çağrı Eşleştirici, Araştırma & Yönlendirme |
+| UTSO üyesi | Gerekmez | Misafirin yaptıkları + kendi ihtiyaç bildirimleri |
+| UTSO çalışanı | Yönetici onaylar | Yönetici rol atayınca yönetim paneli |

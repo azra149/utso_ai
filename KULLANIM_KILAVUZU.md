@@ -42,7 +42,7 @@ Kayıt türüne, işleme ve kullanıcıya göre süzebilirsiniz.
 ## 8. Sık sorulanlar
 - **Çağrının özeti yok:** "Çağrıları güncelle" bitince özetler birkaç partide hazırlanır; teknik ekip `php artisan calls:summarize --limit=40` çalıştırabilir.
 - **Çağrının tarihi "belirtilmemiş":** Kaynak sayfa tarih vermiyor olabilir; resmi kaynağa gidip kontrol edin.
-- **Giriş yapamıyorum:** Yöneticinizden rol atamasını isteyin.
+- **Giriş yapamıyorum:** UTSO çalışanı olarak başvurduysanız yöneticinin hesabınızı onaylaması gerekir. Onaylandığında aynı e-posta ve şifreyle girebilirsiniz.
 
 ## Araştırma & Yönlendirme
 Soldaki menüden "Araştırma & Yönlendirme"yi açın, kutuya bir kelime yazın (örn. kosgeb, ihracat desteği, hibe). Sistem sizi ilgili kuruma yönlendirir. Yazım hatası olsa da bulur. Bulamazsa en yakın 3 kategoriyi önerir. Kurum ve kelime listesi `resources/data/yonlendirme.json` dosyasındadır; yeni kurum eklemek için bu dosyayı düzenleyin.
@@ -57,3 +57,11 @@ Son başvuru ve rapor tarihlerine 30 gün kala BİLGİ (mavi), 7 gün kala UYARI
 
 ## Sözleşme Takibi ve Hafıza Kartı
 Projeler sayfasındaki "Sözleşme" ve "Hafıza" butonlarından açılır. Sözleşme bitişi yaklaşınca günlük uyarıya düşer. Hafıza Kartı proje bitince başarıları, dersleri ve kurumsal hizmete dönüşümü kaydeder.
+
+## Hesap türleri ve kayıt
+Kayıt sayfasında üç hesap türü vardır:
+- **Misafir:** Onay gerekmez. Çağrı Eşleştirici ve Araştırma & Yönlendirme'yi kullanır; ihtiyaç bildiremez.
+- **UTSO üyesi:** Onay gerekmez. Misafirin yaptıklarına ek olarak kendi ihtiyaç/problem bildirimlerini oluşturur, izler ve değerlendirilmemiş olanları değiştirir.
+- **UTSO çalışanı:** Başvuru yapılır, hesap yönetici onayına kadar kapalı kalır. Yönetici, Kullanıcılar sayfasında "Onay bekliyor" yazan hesaba bir rol seçip Kaydet'e basarak onaylar.
+
+Misafir ve üyeler yönetim paneline giremez. Yönetici isterse bir hesabın rolünü Kullanıcılar sayfasından Misafir veya UTSO Üyesi olarak değiştirebilir.
