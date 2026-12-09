@@ -25,3 +25,4 @@ Thumbs.db
 /storage/app/collector/calls.json
 cloud_projeler.csv
 collector/*.eski*.py
+yedekler/
