@@ -201,6 +201,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3282d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='white'%3EU%3C/text%3E%3C/svg%3E">
     <link href="{{ asset('css/utso-tema.css') }}?v={{ @filemtime(public_path('css/utso-tema.css')) }}" rel="stylesheet"/>
     <link href="{{ asset('css/utso-modern.css') }}?v={{ @filemtime(public_path('css/utso-modern.css')) }}" rel="stylesheet"/>
+    <link href="{{ asset('css/utso-2026.css') }}?v={{ @filemtime(public_path('css/utso-2026.css')) }}" rel="stylesheet"/>
 </head>
 <body class="layout-fluid">
     <div class="page">
@@ -222,205 +223,7 @@
     </a>
 </h1>
                 <div class="collapse navbar-collapse" id="sidebar-menu">
-                    <ul class="navbar-nav pt-lg-2">
-
-                        <li class="nav-grup">Ana menü</li>
-
-                        <!-- Çağrı Radarı (Anasayfa) -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.radar.*') ? 'active' : '' }}" href="{{ route('admin.radar.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
-                                </span>
-                                <span class="nav-link-title">Çağrı Radarı (Anasayfa)</span>
-                            </a>
-                        </li>
-                                                <!-- Çağrı Eşleştirici -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.matcher.*') ? 'active' : '' }}" href="{{ route('admin.matcher.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10" /></svg>
-                                </span>
-                                <span class="nav-link-title">Çağrı Eşleştirici</span>
-                            </a>
-                        </li>
-                                                <!-- Control Tower -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.tower') ? 'active' : '' }}" href="{{ route('admin.tower') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4v5c0 5 -3.5 8 -8 9c-4.5 -1 -8 -4 -8 -9v-5z" /></svg>
-                                </span>
-                                <span class="nav-link-title">Yönetim Kontrol Merkezi</span>
-                            </a>
-                        </li>
-                                                <!-- Performans Göstergeleri -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.performance*') ? 'active' : '' }}" href="{{ route('admin.performance') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12h4l3 8l4 -16l3 8h4" /></svg>
-                                </span>
-                                <span class="nav-link-title">Performans Göstergeleri</span>
-                            </a>
-                        </li>
-                                                <!-- Raporlar -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.reports*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></svg>
-                                </span>
-                                <span class="nav-link-title">Raporlar</span>
-                            </a>
-                        </li>
-                        <!-- Dashboard -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
-                                </span>
-                                <span class="nav-link-title">Genel Bakış</span>
-                            </a>
-                        </li>
-
-                        <li class="nav-grup">Proje süreci</li>
-
-                        <!-- 1. Aşama: İhtiyaç Havuzu -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.demands.*') ? 'active' : '' }}" href="{{ route('admin.demands.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /></svg>
-                                </span>
-                                <span class="nav-link-title">İhtiyaç & Talep Havuzu</span>
-                            </a>
-                        </li>
-
-                        <!-- 2. Aşama: Fon ve Çağrılar -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.funding_calls.*') ? 'active' : '' }}" href="{{ route('admin.funding_calls.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h3" /><path d="M20 12v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1z" /></svg>
-                                </span>
-                                <span class="nav-link-title">Fon & Çağrı Yönetimi</span>
-                            </a>
-                        </li>
-
-                        <!-- 3. Aşama: Ön Değerlendirme / Gates -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.evaluations.*') ? 'active' : '' }}" href="{{ route('admin.evaluations.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 14l2 2l4 -4" /></svg>
-                                </span>
-                                <span class="nav-link-title">Ön Değerlendirme (GO / NO-GO)</span>
-                            </a>
-                        </li>
-
-                        <!-- 4-6. Aşama: Proje Portföyü / Pipeline -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" href="{{ route('admin.projects.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" /></svg>
-                                </span>
-                                <span class="nav-link-title">Proje Portföyü</span>
-                            </a>
-                        </li>
-
-                        <!-- 5. Aşama: Görev & İş Paketleri -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.tasks.*') ? 'active' : '' }}" href="{{ route('admin.tasks.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11l3 3l8 -8" /><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9" /></svg>
-                                </span>
-                                <span class="nav-link-title">Görev & İş Paketleri</span>
-                            </a>
-                        </li>
-                        <!-- Proje Ortakları -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.partners.*') || request()->routeIs('admin.project_partners.*') ? 'active' : '' }}" href="{{ route('admin.partners.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></svg>
-                                </span>
-                                <span class="nav-link-title">Proje Ortakları</span>
-                            </a>
-                        </li>
-                                                <!-- İş Paketleri -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.work_packages.*') ? 'active' : '' }}" href="{{ route('admin.work_packages.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /></svg>
-                                </span>
-                                <span class="nav-link-title">İş Paketleri</span>
-                            </a>
-                        </li>
-                        <!-- Satın Alma -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.procurements.*') ? 'active' : '' }}" href="{{ route('admin.procurements.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" /></svg>
-                                </span>
-                                <span class="nav-link-title">Satın Alma</span>
-                            </a>
-                        </li>
-                        <li class="nav-grup">Kontrol ve hafıza</li>
-
-                        <!-- Risk & Sorun Kaydı -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.risks.*') ? 'active' : '' }}" href="{{ route('admin.risks.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /><path d="M12 16h.01" /></svg>
-                                </span>
-                                <span class="nav-link-title">Risk & Sorun Kaydı</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.yonlendirici') ? 'active' : '' }}" href="{{ route('admin.yonlendirici') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></span>
-                                <span class="nav-link-title">Araştırma &amp; Yönlendirme</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.takip.*') ? 'active' : '' }}" href="{{ route('admin.takip.ozet') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 19l16 0" /><path d="M4 15l4 -6l4 2l4 -5l4 4" /></svg></span>
-                                <span class="nav-link-title">Takip Süreci</span>
-                            </a>
-                        </li>                                             
-                        <!-- Kurumsal Hafıza -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.knowledge.*') ? 'active' : '' }}" href="{{ route('admin.knowledge.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></svg>
-                                </span>
-                                <span class="nav-link-title">Kurumsal Hafıza</span>
-                            </a>
-                        </li>
-                                                @hasanyrole('super-admin|yonetici')
-                        <li class="nav-grup">Yönetim</li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.yetki.ozet') ? 'active' : '' }}" href="{{ route('admin.yetki.ozet') }}">
-                                <span class="nav-link-title">Yetki Özeti</span>
-                            </a>
-                        </li>
-                        <!-- Kullanıcı Yönetimi -->
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></svg>
-                                </span>
-                                <span class="nav-link-title">Kullanıcılar</span>
-                                @php $bekleyenKullanici = \App\Models\User::doesntHave('roles')->count(); @endphp
-                                @if($bekleyenKullanici > 0)
-                                    <span class="badge bg-red text-red-fg ms-auto">{{ $bekleyenKullanici }}</span>
-                                @endif
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.islem-gecmisi') ? 'active' : '' }}" href="{{ route('admin.islem-gecmisi') }}">
-                                <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-                                </span>
-                                <span class="nav-link-title">İşlem Geçmişi</span>
-                            </a>
-                        </li>
-                        @endhasanyrole
-                    </ul>
+                    @include('partials.modul_menu')
                 </div>
             </div>
         </aside>
@@ -529,6 +332,7 @@
             <!-- Sayfa Gövdesi -->
             <div class="page-body">
                 <div class="container-xl">
+                        @include('partials.modul_sekmeler')
                         @include('admin._kritik_banner')
                     @yield('content')
                 </div>
@@ -546,5 +350,6 @@
     <!-- Tabler JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/js/tabler.min.js"></script>
     @stack('scripts')
+    @auth @include('partials.asistan') @endauth
 </body>
 </html>

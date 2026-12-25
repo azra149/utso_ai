@@ -33,6 +33,11 @@ class MatcherController extends Controller
 
         $problem = trim($data['problem']);
 
+        // Kısa aramalar kişisel geçmişe yazılır (uzun problem metinleri değil)
+        if (mb_strlen($problem) <= 120) {
+            app(\App\Services\AramaGecmisiServisi::class)->kaydet($problem);
+        }
+
         // 1) KURAL: süresi geçmiş çağrıları ele, kalanları kelime eşleşmesiyle puanla
         $adaylar = $this->adaylariBul($problem);
 

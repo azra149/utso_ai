@@ -33,6 +33,8 @@
 </div>
 @endhasanyrole
 
+@include('partials.arama_gecmisi', ['rota' => 'admin.radar.index'])
+
 <!-- Arama -->
 <div class="card mb-3">
     <div class="card-body">
@@ -131,6 +133,7 @@
 
                     <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
                         <a href="{{ $call->url }}" target="_blank" rel="noopener" class="small fw-bold">Resmi kaynağa git →</a>
+                        <a href="{{ route('cagri.detay', $call->id) }}" class="small fw-bold">Ayrıntı ve Artı/Eksi</a>
 
                         @hasanyrole('super-admin|yonetici|uzman')
                             @if($call->funding_call_id)

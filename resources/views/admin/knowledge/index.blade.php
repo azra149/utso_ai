@@ -102,7 +102,7 @@
                                         <span class="text-muted small">Dosya Yok</span>
                                     @endif
                                 </td>
-                                <td class="text-muted">{{ $item->created_at->format('d.m.Y') }}</td>
+                                <td class="text-muted">{{ $item->created_at?->format('d.m.Y') }}</td>
                                 <td>
                                     <div class="btn-list flex-nowrap">
                                                                                 @hasanyrole('super-admin|yonetici|uzman')

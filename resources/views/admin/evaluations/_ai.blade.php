@@ -68,22 +68,40 @@
                 </div>
             @endif
 
-            <div class="row">
-                @foreach([
-                    'guclu_yonler'    => 'Güçlü yönler',
-                    'riskler'         => 'Riskler',
-                    'eksik_bilgiler'  => 'Eksik bilgiler',
-                    'sonraki_adimlar' => 'Sonraki adımlar',
-                ] as $anahtar => $baslik)
-                    @if(!empty($r[$anahtar]))
-                        <div class="col-md-6 mb-3">
-                            <div class="fw-bold mb-1">{{ $baslik }}</div>
-                            <ul class="mb-0">
-                                @foreach($r[$anahtar] as $madde)
-                                    <li>{{ $madde }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
+            @php
+                // Eski kayıtlar 'guclu_yonler' ve 'riskler' adlarını kullanır
+                $artilar = $r['artilar'] ?? $r['guclu_yonler'] ?? [];
+                $eksiler = $r['eksiler'] ?? array_map(fn ($m) => ['metin' => $m], $r['riskler'] ?? []);
+            @endphp
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="card h-100 border-success"><div class="card-body">
+                        <h4 class="text-success">Artılar</h4>
+                        <ul class="mb-0">
+                            @forelse($artilar as $madde)<li>{{ $madde }}</li>@empty<li>Bilgi yok</li>@endforelse
+                        </ul>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-danger"><div class="card-body">
+                        <h4 class="text-danger">Eksiler</h4>
+                        <ul class="mb-0">
+                            @forelse($eksiler as $e)
+                                <li>
+                                    @if(!empty($e['tur']))<span class="badge bg-red-lt me-1">{{ $e['tur'] }}</span>@endif
+                                    {{ $e['metin'] }}
+                                    @if(!empty($e['dayanak']))<div class="small text-muted">Dayanak: {{ $e['dayanak'] }}</div>@endif
+                                </li>
+                            @empty
+                                <li>Bilgi yok</li>
+                            @endforelse
+                        </ul>
+                    </div></div>
+                </div>
+            </div>
+            <div class="small text-muted mb-3">Bu çıktı bilgilendirme amaçlıdır; nihai karar resmî çağrı dokümanına göre verilmelidir.</div>
+
+
                     @endif
                 @endforeach
             </div>

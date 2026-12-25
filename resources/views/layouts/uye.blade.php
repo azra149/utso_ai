@@ -201,6 +201,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3282d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='white'%3EU%3C/text%3E%3C/svg%3E">
     <link href="{{ asset('css/utso-tema.css') }}?v={{ @filemtime(public_path('css/utso-tema.css')) }}" rel="stylesheet"/>
     <link href="{{ asset('css/utso-modern.css') }}?v={{ @filemtime(public_path('css/utso-modern.css')) }}" rel="stylesheet"/>
+    <link href="{{ asset('css/utso-2026.css') }}?v={{ @filemtime(public_path('css/utso-2026.css')) }}" rel="stylesheet"/>
 </head>
 <body class="layout-fluid">
     <div class="page">
@@ -254,6 +255,16 @@
                             <a class="nav-link {{ request()->routeIs('uye.arastirma') ? 'active' : '' }}" href="{{ route('uye.arastirma') }}">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></svg></span>
                                 <span class="nav-link-title">Araştırma &amp; Yönlendirme</span>
+                            </a>
+                        </li>
+                    <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('cagri.*') ? 'active' : '' }}" href="{{ route('cagri.liste') }}">
+                                <span class="nav-link-title">Destek Çağrıları</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('sss') ? 'active' : '' }}" href="{{ route('sss') }}">
+                                <span class="nav-link-title">Sıkça Sorulan Sorular</span>
                             </a>
                         </li>
                     </ul>
@@ -347,5 +358,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/js/tabler.min.js"></script>
     @stack('scripts')
+    @auth @include('partials.asistan') @endauth
 </body>
 </html>

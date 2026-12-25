@@ -37,8 +37,15 @@ use App\Http\Controllers\Admin\ProjectPartnerController;
 use App\Http\Controllers\Admin\ProjectAiController;
 use App\Http\Controllers\Admin\ProcurementController;
 use App\Http\Controllers\Admin\WorkPackageController;
-use App\Http\Controllers\Admin\YetkiOzetiController;
-Route::get('/', fn () => redirect()->route('login'));
+// Herkese açık sayfalar
+Route::get('/cagrilar', [\App\Http\Controllers\CagriController::class, 'liste'])->middleware('throttle:60,1')->name('cagri.liste');
+Route::get('/cagrilar/{externalCall}', [\App\Http\Controllers\CagriController::class, 'detay'])->name('cagri.detay');
+Route::get('/portal/{portal}', [\App\Http\Controllers\MisafirController::class, 'detay'])->name('portal.detay');
+// Asistan giriş yapmadan da kullanılır (yalnızca herkese açık bilgiler)
+Route::post('/asistan', [\App\Http\Controllers\AsistanController::class, 'sor'])->middleware('throttle:10,1')->name('asistan.sor');
+
+// Misafir ana sayfası
+Route::get('/', [\App\Http\Controllers\MisafirController::class, 'index'])->name('home');
 
 // Giriş yapmamış kullanıcılar
 Route::middleware('guest')->group(function () {
@@ -52,6 +59,29 @@ Route::middleware('guest')->group(function () {
 // Giriş yapmış kullanıcılar
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::delete('/arama-gecmisi', [\App\Http\Controllers\AramaGecmisiController::class, 'temizle'])->name('arama-gecmisi.temizle');
+    Route::delete('/arama-gecmisi/{id}', [\App\Http\Controllers\AramaGecmisiController::class, 'sil'])->whereNumber('id')->name('arama-gecmisi.sil');
+
+    Route::get('/sss', [\App\Http\Controllers\SssController::class, 'index'])->name('sss');
+
+    // Köşedeki asistan
+    Route::middleware('role:super-admin|yonetici|uzman|mali-idari|birim|uye|misafir')->group(function () {
+        Route::post('/asistan/takip/{externalCall}', [\App\Http\Controllers\AsistanController::class, 'takip'])->name('asistan.takip');
+    });
+
+    // Çağrı bilgisi ve Artı/Eksi değerlendirmesi
+    Route::middleware('role:super-admin|yonetici|uzman')->group(function () {
+        Route::put('/cagrilar/{externalCall}/bilgi', [\App\Http\Controllers\CagriController::class, 'bilgi'])->name('cagri.bilgi');
+        Route::post('/cagrilar/{externalCall}/arti-eksi', [\App\Http\Controllers\CagriController::class, 'artiEksi'])->middleware('throttle:10,1')->name('cagri.arti-eksi');
+        Route::resource('admin/portal', \App\Http\Controllers\Admin\PortalContentController::class)
+            ->only(['index', 'store', 'update', 'destroy'])->names('admin.portal');
+    });
+
+    // SSS yönetimi
+    Route::resource('admin/faqs', \App\Http\Controllers\Admin\FaqController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->names('admin.faqs')
+        ->middleware('role:super-admin|yonetici|uzman');
     Route::get('/dashboard', fn () => redirect()->route(
         auth()->user()->hasAnyRole(['super-admin', 'yonetici', 'uzman', 'mali-idari', 'birim']) ? 'admin.dashboard' : 'uye.panel'
     ))->name('dashboard');
@@ -253,9 +283,6 @@ Route::middleware('auth')->group(function () {
             Route::get('arastirma/kacirilanlar', [YonlendiriciController::class, 'kacirilanlar'])
                 ->middleware('role:super-admin|yonetici|uzman')
                 ->name('admin.yonlendirici.kacirilanlar');
-            Route::get('yetki-ozeti', [YetkiOzetiController::class, 'index'])
-                ->middleware('role:super-admin|yonetici')
-                ->name('admin.yetki.ozet');
         });
 });
 

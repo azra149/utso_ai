@@ -19,6 +19,8 @@ class YonlendiriciController extends Controller
         $tarihler = [];
 
         if ($sonuc) {
+            app(\App\Services\AramaGecmisiServisi::class)->kaydet($q);
+
             $radarSayisi = ExternalCall::where(function ($w) use ($q) {
                 foreach (['title', 'ai_summary', 'ai_keywords'] as $kolon) {
                     $w->orWhere($kolon, 'like', '%' . $q . '%');
@@ -62,7 +64,6 @@ class YonlendiriciController extends Controller
             'q'           => $q,
             'sonuc'       => $sonuc,
             'radarSayisi' => $radarSayisi,
-            'ornekler'    => ['kosgeb', 'ihracat desteği', 'hibe', 'dijital dönüşüm', 'tarım', 'ortak arama', 'kosgep'],
         ]);
     }
 

@@ -85,11 +85,13 @@ class EvaluationAiController extends Controller
             . "- 'oneri' alanı yalnızca şu üç değerden biri olabilir: GO, Revizyon / İleri Analiz, NO-GO.\n"
             . "- 'TSO uygun başvuru sahibi midir?' sorusunun cevabı Hayır ise öneri mutlaka NO-GO olmalıdır.\n"
             . "- Cevabı kriter cevaplarına ve çağrı bilgilerine dayandır. Kural puanı ile farklı bir öneri veriyorsan nedenini ozet içinde açıkla.\n"
+            . "- artilar: çağrı ve kriterlere göre olumlu yönler. eksiler: olumsuz yönler ve riskler; uygunluk koşulları, son tarih ve süre, gerekli belgeler, eş finansman/maliyet, kısıtlamalar ve uygulama zorluklarını incele.\n"
+            . "- Her eksi için 'dayanak' alanına dayandığı çağrı alanını veya kriteri kısaca yaz; dayanağı yoksa 'Bilgi yok' yaz.\n"
             . "- Her liste en fazla 5 madde, her madde en fazla 2 cümle olsun. Türkçe yaz.\n"
             . "- Sadece şu JSON biçiminde cevap ver:\n"
             . "{\"oneri\":\"GO\",\"ozet\":\"en fazla 3 cümle\","
             . "\"etkiler\":[{\"alan\":\"Üyelere fayda | Bölgesel katkı | Kurumsal itibar | Sürdürülebilirlik\",\"degerlendirme\":\"Güçlü | Orta | Zayıf | Bilgi yok\",\"gerekce\":\"en fazla 2 cümle\"}],"
-            . "\"guclu_yonler\":[\"...\"],\"riskler\":[\"...\"],\"eksik_bilgiler\":[\"...\"],\"sonraki_adimlar\":[\"...\"]}\n\n"
+            . "\"artilar\":[\"...\"],\"eksiler\":[{\"tur\":\"Uygunluk | Başvuru koşulu | Tarih/Süre | Belge | Mali | Uygulama\",\"metin\":\"...\",\"dayanak\":\"...\"}],\"eksik_bilgiler\":[\"...\"],\"sonraki_adimlar\":[\"...\"]}\n\n"
             . "PROJE ADI: " . $e->project_title . "\n"
             . "DEĞERLENDİREN: " . $e->evaluator . "\n"
             . "KURAL PUANI (100 üzerinden): " . $kural['score'] . " | KURAL ÖNERİSİ: " . $kural['suggestion'] . "\n"
@@ -156,12 +158,32 @@ class EvaluationAiController extends Controller
             }
         }
 
+        $artilar = $this->liste($s['artilar'] ?? $s['guclu_yonler'] ?? []);
+
+        $eksiler = [];
+        $ham = $s['eksiler'] ?? $s['riskler'] ?? [];
+        foreach (is_array($ham) ? $ham : [] as $x) {
+            $x = is_array($x) ? $x : ['metin' => $x];
+            $metin = $this->metin($x['metin'] ?? '', 400);
+            if ($metin === '') {
+                continue;
+            }
+            $eksiler[] = [
+                'tur'     => $this->metin($x['tur'] ?? '', 40),
+                'metin'   => $metin,
+                'dayanak' => $this->metin($x['dayanak'] ?? '', 250),
+            ];
+            if (count($eksiler) >= 8) {
+                break;
+            }
+        }
+
         return [
             'oneri'           => $oneri,
             'ozet'            => $this->metin($s['ozet'] ?? '', 800),
             'etkiler'         => $etkiler,
-            'guclu_yonler'    => $this->liste($s['guclu_yonler'] ?? []),
-            'riskler'         => $this->liste($s['riskler'] ?? []),
+            'artilar'         => $artilar,
+            'eksiler'         => $eksiler,
             'eksik_bilgiler'  => $this->liste($s['eksik_bilgiler'] ?? []),
             'sonraki_adimlar' => $this->liste($s['sonraki_adimlar'] ?? []),
             'kural_puani'     => $kural['score'],

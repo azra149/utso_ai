@@ -14,6 +14,24 @@ class SemaOnar
 {
     private static ?bool $hazir = null;
 
+    // Yeni tablolar eksikse (veritabanı güncellenmemişse) kendisi oluşturur
+    public static function yeniTablolar(): void
+    {
+        foreach ([
+            'faqs'           => '2026_12_25_100000_create_faqs_and_search_histories',
+            'followed_calls' => '2026_12_25_120000_create_followed_calls_table',
+            'portal_contents' => '2026_12_25_140000_create_portal_and_call_fields',
+        ] as $tablo => $dosya) {
+            try {
+                if (! Schema::hasTable($tablo)) {
+                    \Illuminate\Support\Facades\Artisan::call('migrate', ['--path' => "database/migrations/$dosya.php", '--force' => true]);
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
     public static function demandsUserId(): bool
     {
         if (self::$hazir !== null) {

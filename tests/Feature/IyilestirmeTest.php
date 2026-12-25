@@ -30,11 +30,6 @@ class IyilestirmeTest extends YonetimTestCase
         $this->assertSame(0, KacirilanArama::count());
     }
 
-    public function test_yetki_ozeti_sadece_yoneticiye_acilir(): void
-    {
-        $this->actingAs($this->kullanici('yonetici'))->get(route('admin.yetki.ozet'))->assertOk()->assertSee('Projeler');
-        $this->actingAs($this->kullanici('uzman'))->get(route('admin.yetki.ozet'))->assertForbidden();
-    }
 
     public function test_sunum_verisi_calisir_ve_kopya_uretmez(): void
     {

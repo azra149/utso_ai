@@ -24,6 +24,11 @@ class RadarController extends Controller
                 });
             });
 
+        // Sayfalar arasında gezerken tekrar sayılmasın
+        if (! $request->has('page')) {
+            app(\App\Services\AramaGecmisiServisi::class)->kaydet($q);
+        }
+
         // Her anahtar kelime, kayıtların en az bir alanında geçmeli
         foreach (preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) as $kelime) {
             $query->where(function ($w) use ($kelime) {

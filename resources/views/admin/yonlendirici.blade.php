@@ -18,14 +18,11 @@
             <input type="text" name="q" value="{{ $q }}" class="form-control form-control-lg" placeholder="Bir kelime yazın: kosgeb, ihracat desteği, hibe, ortak arama..." autofocus>
             <button class="btn btn-primary btn-lg">Yönlendir</button>
         </form>
-        <div class="mt-2 small text-muted">
-            Örnekler:
-            @foreach($ornekler as $o)
-                <a href="{{ route(request()->routeIs('uye.*') ? 'uye.arastirma' : 'admin.yonlendirici', ['q' => $o]) }}" class="badge bg-secondary-lt text-decoration-none">{{ $o }}</a>
-            @endforeach
-        </div>
+
     </div>
 </div>
+
+@include('partials.arama_gecmisi', ['rota' => request()->routeIs('uye.*') ? 'uye.arastirma' : 'admin.yonlendirici'])
 
 @if($q !== '' && !$sonuc)
     <div class="alert alert-warning">En az 2 harf yazın.</div>
